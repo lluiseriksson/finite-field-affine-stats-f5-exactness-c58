@@ -1,0 +1,332 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=0.90in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=green!45!black,
+  urlcolor=blue!55!black
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\AG}{\mathrm{AG}}
+\newcommand{\PG}{\mathrm{PG}}
+\newcommand{\AGL}{\mathrm{AGL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\Aff}{\mathrm{Aff}}
+\newcommand{\poly}[1]{\mathrm{#1}}
+
+\title{\bfseries All-Dimension $\F_5$ Subspace-Hitting Exactness, High-Weight $\AG(3,4)$\\
+Spectra, and Universal Thresholds $\frac{13}{40 q^2}$}
+
+\author{
+  Lluis Eriksson\\
+  Independent Researcher, \"Ostersund, Sweden\\
+  \texttt{editor@airr.science}
+}
+
+\date{December 8, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For prime powers $q \ge 3$ and dimensions $d \ge 2$, let
+\[
+  \lambda^*_q(d, 1) := \limsup_{n \to \infty} \max_{A \subseteq \F_q^n}
+  \Prob_{F \in \Aff_d(\F_q^n)}\bigl(|F \cap A| = 1\bigr)
+\]
+denote the asymptotic maximum probability that a uniformly random $d$-dimensional affine subspace $F$ intersects a subset $A \subseteq \F_q^n$ in exactly one point, with subspace benchmark $c_q(d, 0) := \prod_{j=1}^d (1 - q^{-j})$. Prior work established exactness $\lambda^*_q(d, 1) = c_q(d, 0)$ for all $q \ge 7, d \ge 2$ and for $(q, d) = (5, 2)$ ($\frac{96}{125}$), while advancing the remaining five open regimes $(3,2)$, $(3,d \ge 3)$, $(4,2)$, $(4,d \ge 3)$, and $(5,d \ge 3)$ to the universal threshold $\frac{q-1}{q} - \frac{11}{36 q^2}$.
+
+Here we \textbf{completely resolve $\F_5$ exactness in all dimensions $d \ge 2$} and tighten every remaining open regime in characteristics $2$ and $3$. Specifically: (i) combining our Quotient-Projection $L^1$ Stability framework ($\eta_0 = \frac{667}{2000}$ via grouped $S_3$-triad octrees on $\F_5^n$) with a new \emph{Simplex-Vertex $1$-Hit Bound} ($N_1(S) \le k(q-1)^{r-1}$), exact $\AG(3,5)$ search ($N_1 \le 74 < 80$), structural $\AG(4,5)$ / $\AG(5,5)$ cuts, and $r \ge 6$ geometric decay, we secure $\mathrm{drop}_{\mathrm{free}}(5, 9, d \ge 3) \ge \frac{56}{195}$ across all span dimensions and push our non-full-line Bernstein-Secant certificate to $\le \frac{757}{1000} < \frac{7603}{10000} < c_5(\infty, 0) \le c_5(d, 0)$, proving $\lambda^*_5(d, 1) = c_5(d, 0)$ for all $d \ge 2$ (closing all $q \ge 5, d \ge 2$); (ii) exact $\AGL(3,4)$ Case~1/Case~2 stabilizer search determines the exact $\AG(3,4)$ hyperplane $1$-hitting spectra up to $k=14$: $\{44,44,48,38,35,29,25,21,18,16,15\}$ (line-free, $k=4..14$) and $\{52,44,40,36,28,24,19,16,14,12\}$ (has-line, $k=5..14$), strictly improving 2D fiber duals across $k=9..14$ and raising $(4,2)$ from $\frac{421}{576}$ to $\lambda^*_4(2,1) \le \frac{467}{640}$; and (iii) exact $\AG(4,4)$ line-free ($k=5..9$: $\{135,135,123,120,109\}$), $\AG(5,4)$, $\AG(6,4)$, and $r \ge 6$ Simplex-Vertex cuts establish $\mathrm{drop}_{\mathrm{free}}(4,8,d \ge 3)=\frac{115}{340}$ and $\mathrm{drop}_{\mathrm{free}}(4,9,d \ge 3)=\frac{139}{340}$, advancing $\sup_{d \ge 3}\lambda^*_4(d,1) \le \frac{185}{256}$, alongside $\lambda^*_3(2,1) \le \frac{1483}{2400}$ and $\sup_{d \ge 3}\lambda^*_3(d,1) \le \frac{4661}{7500}$. This establishes the universal bounds $\frac{q-1}{q} - \frac{13}{40 q^2}$ ($\forall q \ge 3, d \ge 2$), $\frac{q-1}{q} - \frac{13}{32 q^2}$ ($\forall q \ge 3, d \ge 3$), and $\frac{q-1}{q} - \frac{7}{16 q^2}$ ($\forall q \ge 4, d \ge 3$). All rational/combinatorial bounds, $46$ partition duals, $45$ Bernstein cubics, analytic cuts, and $5$ integer identities are kernel-verified in zero-dependency Lean~4.31.0 (\texttt{0 sorry}, \texttt{0 Classical.choice}), and all high-leaf-count exhaustive spectra and 2D B\&B certificates are independently checked by two standalone AST-audited zero-float Python suites.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+The Jamison--Brouwer--Schrijver (JBS) hyperplane-blocking theorem~\cite{Jamison1977,BrouwerSchrijver1978} and polynomial slice-rank methods~\cite{EllenbergGijswijt2017} govern extremal point-incidence structures in $\F_q^n$. Evaluating $p_1(A) := \Prob_{F \in \Aff_d(\F_q^n)}(|F \cap A| = 1)$ on a codimension-$d$ affine subspace $A = V$ gives the algebraic lower bound
+\[
+  p_1(n, d) := \frac{c_q(d, 0)}{\prod_{j=0}^{d-1}(1 - q^{-(n-j)})} > c_q(d, 0) := \prod_{j=1}^{d} (1 - q^{-j})
+  = \frac{q-1}{q} - \frac{q-1}{q^3} - O(q^{-4}),
+\]
+whereas random subset densities hit $\frac{q-1}{q} - \Theta(q^{-2})$. Building on Green's regularity and quotient-subspace paradigm~\cite{Green2005}, prior work~\cite{ErikssonC53,ErikssonC54,ErikssonC55,ErikssonC56,ErikssonC57} resolved exactness $\lambda^*_q(d, 1) = c_q(d, 0)$ for all $q \ge 7, d \ge 2$ and for $(q, d) = (5, 2)$ ($\frac{96}{125}$), while Two-Dimensional Fiber-Profile Duality~\cite{ErikssonC57} raised the remaining open bounds across $(3,2)$, $(3, d \ge 3)$, $(4,2)$, $(4, d \ge 3)$, and $(5, d \ge 3)$ to $\frac{q-1}{q} - \frac{11}{36 q^2}$ universally.
+
+In this paper we completely eliminate the $\F_5$ gap in all dimensions $d \ge 2$ (leaving only $q \in \{3, 4\}$ open) and lift all universal thresholds past $\frac{13}{40 q^2}$ ($d \ge 2$) and $\frac{13}{32 q^2}$ ($d \ge 3$). Throughout, $q \ge 3$ is a prime power and $d_0 \in \{2, 3\}$ indexes the base subspace dimension ($d = d_0$ or $d \ge d_0$). For nonempty $A \subseteq \F_q^n$ of density $\alpha := |A|/q^n$, define its full-line fraction
+\[
+  \mu_{\mathrm{line}}(A) := \frac{\bigl|\{L \in \Aff_1(\F_q^n) : L \subseteq A\}\bigr|}{|\Aff_1(\F_q^n)|}.
+\]
+
+\begin{theorem}[Quotient-Projection $L^1$ Stability]\label{thm:stability}
+Fix $q \in \{3, 4, 5\}$, $n \ge d \ge d_0$, and a nonempty subset $A \subseteq \F_q^n$ obeying $p_1(A) \ge p_1(n, d) > c_{\mathrm{lb}}$ (with $c_{\mathrm{lb}} = c_q(2, 0)$ at $d = d_0 = 2$, and Euler-tail bounds $c_{\mathrm{lb}} = \frac{5601}{10000}, \frac{6885}{10000}, \frac{7603}{10000}$ at $d_0 = 3$). Suppose $\mu_{\mathrm{line}}(A) \ge (1 - \eta_0)\alpha^2$, where:
+\begin{enumerate}
+  \item For $q = 3$ ($d = 2$ or $d \ge 3$): $\eta_0 = \frac{1079}{5000}$ ($0.2158$), bilinear basin $(a_0, a_q) = (\frac{21}{40}, \frac{7}{8})$ ($d=2$) or $(\frac{3}{5}, \frac{7}{8})$ ($d \ge 3$).
+  \item For $q = 4$ ($d = 2$ or $d \ge 3$): $\eta_0 = \frac{2499}{10000}$ ($0.2499$), effective gap $\tilde{\eta}_0 = \frac{8}{9}\eta_0$, $q_\alpha = \frac{8}{3}$, bilinear basin $(\frac{2}{5}, \frac{17}{20})$.
+  \item For $q = 5$ ($d \ge 3$): $\eta_0 = \frac{667}{2000}$ ($0.3335$), effective gap $\tilde{\eta}_0 = \frac{5}{8}\eta_0$, $q_\alpha = \frac{5}{2}$, bilinear basin $(\frac{17}{20}, \frac{31}{40})$.
+\end{enumerate}
+Then $A$ must be an affine subspace of codimension $d$ ($p_1(A) = p_1(n, d)$). Consequently, in all five regimes, either $p_1(A) \le p_1(n, d)$ or $\mu_{\mathrm{line}}(A) < (1 - \eta_0)\alpha^2$.
+\end{theorem}
+
+\begin{theorem}[High-Weight $\AG(3,4)$ Spectra, Simplex-Vertex Dominance, and Duals]\label{thm:spectra}
+Projecting subsets $S \subseteq \AG(d+1, q)$ and partitioning by line containment yields the following exact $1$-hitting maxima and all-dimension cuts:
+\begin{enumerate}
+  \item \textbf{Exact High-Weight $\AG(3, 4)$ Spectra ($84$ planes, $k \le 14$):} Exhaustive $\AGL(3, 4)$ orbit-stabilizer search gives exact maxima
+  \begin{align*}
+    N_{1,\mathrm{free}}^{\AG(3,4)}(k) &= \{44, 44, 48, 38, 35, 29, 25, 21, 18, 16, 15\} \quad (k = 4 \dots 14),\\
+    N_{1,\mathrm{has}}^{\AG(3,4)}(k)  &= \{52, 44, 40, 36, 28, 24, 19, 16, 14, 12\} \quad (k = 5 \dots 14),
+  \end{align*}
+  strictly tightening the $2$D fiber dual bounds $\{32, 29, 23, 21, 19, 17\}$ across $k = 9 \dots 14$.
+  \item \textbf{All-Dimension $\F_4$ Envelopes ($k \in \{8, 9\}$, $d \ge 3$):} Exact $\AG(4, 4)$ line-free dim-$4$ maxima for $k = 5 \dots 9$ are $\{135, 135, 123, 120, 109\}$ ($340$ hyperplanes), while $\AG(5,4)$ line-free $k=9$ has dim-$5$ maximum $378 \le 464$, $\AG(5,4)$ $k=8$ satisfies $N_1 \le 81 + 7\cdot 63 = 522 \le 560$, $\AG(6,4)$ $k=9$ satisfies $N_1 \le 243 + 8\cdot 189 = 1755 \le 1856$, and the Simplex-Vertex $1$-Hit Bound ($k \cdot 3^{r-1}$) covers $r \ge 6$ ($k=8$) and $r \ge 7$ ($k=9$). Together with $4 \cdot N_{1,\mathrm{free}}^{\AG(3,4)}(8,9) = (140, 116)$ and has-line bounds $(144, 112)/340$, this proves $\mathrm{drop}_{\mathrm{free}}(4, 8, d \ge 3) = \frac{115}{340}$ and $\mathrm{drop}_{\mathrm{free}}(4, 9, d \ge 3) = \frac{139}{340}$ across all span dimensions.
+  \item \textbf{All-Dimension $k=9$ $\F_5$ Dominance:} For line-free $k=9$ sets spanning $\AG(r, 5)$ ($r \ge 2$): $r=2$ gives $16/30 \implies 400/780 = \frac{20}{39}$; exhaustive $\AG(3,5)$ dim-$3$ search ($155$ planes) yields $N_1 \le 74 \le 80$ ($5\cdot 74 = 370 \le 400$); $\AG(4,5)$ Case~I ($9\cdot 44 = 396 \le 400$) and Case~II ($\le 320 \le 400$) prove $N_1 \le 400/780$; $\AG(5,5)$ $1$-non-axis + $5$-star direction cuts yield $256 + 8\cdot 208 = 1920 \le 2000$; and the Simplex-Vertex Bound proves $9 \cdot 4^{r-1} \le \frac{20}{39} \frac{5(5^r-1)}{4}$ for all $r \ge 6$. Hence $\mathrm{drop}_{\mathrm{free}}(5, 9, d \ge 3) \ge \frac{56}{195}$ unconditionally for every dimension $d \ge 3$.
+  \item \textbf{Exact $\AG(2..8, 3)$, $17$ 2D Fiber Duals, and $46$ Partition Duals:} Dimension-exhaustive $\F_3$ spectra ($N_1^{\AG(4,3)} \le \{35,29,24,21\}$ free and $\{36,32,27,20\}$ has-line for $k=6..9$, lifted and checked up to $\AG(8,3)$), $17$ exact $\GL(2,q)$-reduced 2D fiber duals ($\{(4,2)\}$ $K \in \{9..14\}$, $\{(4, d \ge 3)\}$ $K \in \{8..16\}$, $\{(5, d \ge 3)\}$ $K \in \{10, 11\}$), and $46$ $1$-dimensional partition duals.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Complete $\F_5$ Exactness, Improved $\F_3$/$\F_4$ Bounds, and Universal Thresholds]\label{thm:main}
+Combining Theorems~\ref{thm:stability}--\ref{thm:spectra} with $45$ piecewise cubic Bernstein-Secant certificates and linear-JBS Subcase~2b tails yields:
+\begin{enumerate}
+  \item \textbf{Complete All-Dimension $\F_5$ Exactness:} Every non-full-line subset ($\mu_{\mathrm{line}}(A) < (1 - \frac{667}{2000})\alpha^2$) obeys $\limsup p_1 \le \frac{757}{1000} = \frac{4}{5} - \frac{43}{1000} < \frac{7603}{10000} < c_5(\infty, 0) \le c_5(d, 0)$ for all $d \ge 3$. Combined with Theorem~\ref{thm:stability} ($\mu_{\mathrm{line}} \ge (1-\eta_0)\alpha^2 \implies p_1(A) \le p_1(n,d)$) and the $(5, 2)$ exactness theorem~\cite{ErikssonC55}, we establish exact optimality across every prime power $q \ge 5$ and every subspace dimension $d \ge 2$:
+  \[
+    \lambda^*_q(d, 1) = c_q(d, 0) := \prod_{j=1}^d (1 - q^{-j}) \qquad (\forall\, q \ge 5,\ d \ge 2).
+  \]
+  \item \textbf{Sharpened $\F_3$ and $\F_4$ Bounds:} Across all four remaining open regimes:
+  \begin{align*}
+    \lambda^*_3(2, 1) &\le \frac{1483}{2400} = \frac{2}{3} - \frac{39}{800} = \frac{2}{3} - \frac{351}{800 \cdot 3^2} \quad (65.8\%\text{ of gap to } c_3(2,0)=\tfrac{16}{27}),\\
+    \sup_{d \ge 3}\lambda^*_3(d, 1) &\le \frac{4661}{7500} = \frac{2}{3} - \frac{113}{2500} = \frac{2}{3} - \frac{1017}{2500 \cdot 3^2} \quad (47.1\%\text{ of gap to } c_3(3,0)=\tfrac{416}{729}),\\
+    \lambda^*_4(2, 1) &\le \frac{467}{640} = \frac{3}{4} - \frac{13}{640} = \frac{3}{4} - \frac{13}{40 \cdot 4^2} \quad (43.3\%\text{ of gap to } c_4(2,0)=\tfrac{45}{64}),\\
+    \sup_{d \ge 3}\lambda^*_4(d, 1) &\le \frac{185}{256} = \frac{3}{4} - \frac{7}{256} = \frac{3}{4} - \frac{7}{16 \cdot 4^2} \quad (47.3\%\text{ of gap to } c_4(3,0)=\tfrac{2835}{4096}).
+  \end{align*}
+  \item \textbf{Universal Corollaries ($\forall\, q \ge 3$):}
+  \begin{align*}
+    \forall d \ge 2:\ \lambda^*_q(d, 1) &\le \frac{q-1}{q} - \frac{13}{40 q^2}, &
+    \forall d \ge 3:\ \lambda^*_q(d, 1) &\le \frac{q-1}{q} - \frac{13}{32 q^2},
+  \end{align*}
+  and $\lambda^*_q(d, 1) \le \frac{q-1}{q} - \frac{7}{16 q^2}$ for all $q \ge 4,\ d \ge 3$.
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig_c58_frontier.pdf}
+  \caption{Cycle~58 frontier resolution: (a)~percentage of gap closed toward $c_q(d_0, 0)$ across Cycles~56--58, achieving $100\%$ exactness on $\F_5$ across all $d \ge 2$ via $\limsup p_1 \le 0.7570 < 0.7603 < c_5(\infty, 0)$ on non-full-line sets; (b)~universal normalized drop $q^2(\frac{q-1}{q} - \lambda^*_q(d,1))$ reaching $\frac{13}{40}$ ($d \ge 2$), $\frac{13}{32}$ ($d \ge 3$), and $\frac{7}{16}$ ($q \ge 4, d \ge 3$); (c)~exact $\AG(3,4)$ hyperplane shortfall curves $\frac{3}{4} - N_1/84$ ($k=4..14$) strictly surpassing the Cycle~57 2D fiber dual bounds ($k=9..14$) to advance $(4,2)$.}
+  \label{fig:frontier}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \caption{Comparison of Cycles~56--58 across the five target regimes (resolutions in bold).}
+  \label{tab:summary}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{@{}lccccccc@{}}
+    \toprule
+    Regime & $\eta_0$ & Cycle~57 $\lambda^*$ & \textbf{Cycle~58 $\lambda^*$} & Exact Drop & $q^2 \times \mathrm{Drop}$ & $c_q(d_0, 0)$ & Status / Gap Closed \\
+    \midrule
+    $(3, 2)$       & $\frac{1079}{5000}$ & $\frac{89}{144}$  & $\mathbf{\frac{1483}{2400}}$ & $\frac{39}{800}$  & $\frac{351}{800} = 0.43875$    & $\frac{16}{27} \approx 0.59259$    & $65.8\%$ closed \\
+    $(3, d \ge 3)$ & $\frac{1079}{5000}$ & $\frac{179}{288}$ & $\mathbf{\frac{4661}{7500}}$ & $\frac{113}{2500}$& $\frac{1017}{2500} = 0.40680$  & $\frac{416}{729} \approx 0.57064$  & $47.1\%$ closed \\
+    $(4, 2)$       & $\frac{2499}{10000}$& $\frac{421}{576}$ & $\mathbf{\frac{467}{640}}$   & $\frac{13}{640}$  & $\frac{13}{40} = 0.32500$      & $\frac{45}{64} = 0.703125$        & $43.3\%$ closed \\
+    $(4, d \ge 3)$ & $\frac{2499}{10000}$& $\frac{325}{448}$ & $\mathbf{\frac{185}{256}}$   & $\frac{7}{256}$   & $\frac{7}{16} = 0.43750$       & $\frac{2835}{4096} \approx 0.69214$& $47.3\%$ closed \\
+    $(5, d \ge 3)$ & $\frac{667}{2000}$  & $\frac{267}{350}$ & $\mathbf{c_5(d,0)}$ (cut $\frac{757}{1000}$) & $\ge \frac{43}{1000}$ (non-line) & $1.07500$ (non-line) & $\frac{11904}{15625} \approx 0.76186$ & \textbf{EXACT ($\forall d \ge 2$)} \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\section{\texorpdfstring{Quotient-Projection $L^1$ Stability Framework}{Quotient-Projection L1 Stability Framework}}
+
+Let $A \subseteq \F_q^n$ ($q \in \{3, 4, 5\}$) satisfy $\mu_{\mathrm{line}}(A) \ge (1 - \eta_0)\alpha^2$ and $p_1(A) \ge p_1(n, d) > c_{\mathrm{lb}}$, where $c_{\mathrm{lb}}$ bounds $c_q(d, 0)$ for all $d \ge d_0$ via the explicit tail bound $\prod_{j=1}^N (1 - q^{-j}) \cdot (1 - \frac{q^{-N}}{q-1}) > c_{\mathrm{lb}}$ evaluated at $N = 12$. We summarize the self-contained proof of Theorem~\ref{thm:stability}~\cite{ErikssonC57}.
+
+\subsection{\texorpdfstring{Spectral Gap, Subspace Closure, Energy, and $3$-Bucket Balance}{Spectral Gap, Subspace Closure, Energy, and 3-Bucket Balance}}
+
+For non-full ordered pairs $B := \{(a,b) \in A^2 : a \neq b, \ell(a,b) \not\subseteq A\}$, diagonal and full-line pairs give $|A^2 \setminus B| = |A| + \mu_{\mathrm{line}}(A)q^n(q^n-1) \ge \mu_{\mathrm{line}}(A)q^{2n} \ge (1-\eta_0)|A|^2$, hence $|B| \le \eta_0 |A|^2$. Writing $p_{\mathrm{tr}}(v) := |A \cap (A - v)|/|A|$ and $\bar{p}_{\mathrm{tr}}(v) := \frac{1}{q-1}\sum_{t \in \F_q^*} p_{\mathrm{tr}}(t v)$, the $2$-plane column-profile constants $\bar{C}_q \in \{1, \frac{8}{9}, \frac{5}{8}\}$ ($q=3,4,5$)~\cite{ErikssonC53,ErikssonC54} enforce $\bar{p}_{\mathrm{tr}}(v)(1 - \bar{p}_{\mathrm{tr}}(v)) \le \bar{C}_q \eta_0 =: \tilde{\eta}_0 < \frac{2}{9}$ for all $v \neq 0$, partitioning $\bar{p}_{\mathrm{tr}}(v) \in [0, r_-] \cup [r_+, 1]$ ($r_{\pm} := \frac{1}{2}(1 \pm \sqrt{1 - 4\tilde{\eta}_0})$).
+
+\begin{lemma}[Subspace Closure, Coset Energy, and $3$-Bucket Balance]\label{lem:subspace_3bucket}
+Because $2r_+ - 1 > r_-$, $W := \{v \in \F_q^n : \bar{p}_{\mathrm{tr}}(v) \ge r_+\}$ is an exact $\F_q$-subspace of codimension $c := n - \dim(W)$. Sorting the nonempty coset densities $\rho_y := |A \cap (y + W)|/|W|$ as $r_1 \ge r_2 \ge \cdots \ge r_m > 0$ with $M := |A|/|W| = \sum r_i$, dominant coset $V$, and $s := 1 - r_1/M$:
+\begin{enumerate}
+  \item $r_1 \ge r_+$ and $\sum_{i=1}^m r_i^2 \ge \sigma M^2$ with $\sigma := \frac{(1-\eta_0)^2 - r_-}{1 - r_-}$ (bounding $M \le 1/\sigma < M_{\max}$).
+  \item For $q = 3$, $r_i \le \frac{r_- M}{r_1}$ for all $i \ge 2$.
+  \item The $3$-bucket balance quadratic $q_\alpha s^2 - 2s + \eta_0 \ge 0$ holds with $q_\alpha := \frac{2q}{q-1} \in \{3, \frac{8}{3}, \frac{5}{2}\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Averaging $|A|$ targets over $(a,b) \in A^2 \setminus B$ mapped to $2^{-1}(a+b)$ ($q=3$), $\omega a + \omega^2 b$ ($q=4$, $\omega^2+\omega+1=0$), or $2b-a$ ($q=5$) gives $\sum_v \bar{p}_{\mathrm{tr}}(v)^2 \ge (1-\eta_0)^2 |A|$ via Cauchy--Schwarz and $\F_q^*$-orbit convexity ($x^2=x^2$, $xy+yz+zx \le \frac{1}{3}(x+y+z)^2$, $4xy \le (x+y)^2$). Splitting $v \in W$ ($\bar{p}_{\mathrm{tr}}^2 \le \bar{p}_{\mathrm{tr}}$) and $v \notin W$ ($\bar{p}_{\mathrm{tr}}^2 \le r_- \bar{p}_{\mathrm{tr}}$) yields (1). Averaging $p_{\mathrm{tr}}(x_i - x_1 + w) \le r_-$ over $w \in W$ yields (2) at $q=3$. Grouping cross pairs $A_1 \times U \cup U \times A_1$ along quotient lines through $\pi(V)$ (with smallest two $U$-cosets capped at $u_1 u_2 \le \frac{U_L^2}{(q-1)^2}$) yields $(1-\eta_0)|A|^2 \le ((1-s)^2 + \frac{q+1}{q-1}s^2)|A|^2$, proving (3).
+\end{proof}
+
+\subsection{\texorpdfstring{Bilinear $L^1$-Basin, Separating-Hyperplane $c < d$, and $S_3$-Triad Octree}{Bilinear L1-Basin, Separating-Hyperplane c < d, and S3-Triad Octree}}
+
+When $c = d$ and $s \le s_{\mathrm{lo}}$ ($r_1 = 1 - u \in [r_+, 1]$, off-coset sum $s_{\mathrm{out}} = (1-u)v$ with $v \le \frac{s_{\mathrm{lo}}}{1 - s_{\mathrm{lo}}}$), conditioning on $|F \cap V| = 1$ (probability $p_{\mathrm{tr}} = p_1(n, d) \in (c_{\mathrm{lb}}, 1]$), setting $U := \mathbf{1}_{F \cap V \not\subseteq A}$, $Z := |F \cap (A \setminus V)|$, and applying the pointwise inequality
+\[
+  \mathbf{1}_{U=0,Z=0} + \mathbf{1}_{U=1,Z=1} \le (1 - a_0 U - a_q Z)^2 + \bigl(2(a_0+a_q) - (a_0+a_q)^2\bigr)U Z
+\]
+(formalized over $\Z$ in Lean~4, \texttt{basin\_indicator\_quadratic\_ineq\_int}) together with $\Prob(|F \cap V| > 1) \le \frac{1 - p_{\mathrm{tr}}}{q}$ and coset $1$-hit cap $\frac{1 - p_{\mathrm{tr}}}{q-1} u$ yields
+\[
+  p_1(A) - p_{\mathrm{tr}} \le p_{\mathrm{tr}}\bigl(-A_0 u - A_q v + (A_0 + 2A_q)uv + a_q^2 v^2\bigr) + \frac{1 - p_{\mathrm{tr}}}{q-1}u + (1 - p_{\mathrm{tr}})v
+\]
+($A_0 = 2a_0 - a_0^2$, $A_q = 2a_q - a_q^2$), which is verified nonpositive across all $(u, v) \in [0, 1 - r_+] \times [0, \frac{s_{\mathrm{lo}}}{1 - s_{\mathrm{lo}}}]$ and all finite-$n$ $p_{\mathrm{tr}} \in \{c_{\mathrm{lb}}, c_q(d_0, 0), 1\}$ by convexity in $v$ and affinity in $u$ and $p_{\mathrm{tr}}$.
+
+All alternative regimes violate $p_1(A) > c_{\mathrm{lb}}$:
+\begin{itemize}
+  \item \emph{$c < d$:} Every $d$-flat $F = x_0 + F_0$ disjoint from $V$ projects to $\pi(x_0) \notin S_0 := \pi(F_0) \subsetneq \F_q^c$. Each $(n-1)$-hyperplane $\pi^{-1}(H)$ ($H \subset \F_q^c$) with $S_0 \subseteq H$ and $\pi(x_0) \notin H$ contributes $\Prob(\pi(F_0) \subseteq H) = \prod_{j=0}^{d-1}\frac{q^{n-1}-q^j}{q^n-q^j} < q^{-d}$ independently of $\Prob(\pi(x_0) \notin H) = \frac{q-1}{q}$ for all $n > d$ ($0$ if $n = d$). Summing over all $\frac{q^c-1}{q-1}$ hyperplanes gives $\Prob(F \cap V = \emptyset) < \frac{q^c-1}{q^{d+1}} < q^{-2}$ ($\le \frac{q-1}{q^3}$ at $d=2$), capping $p_1(A) \le \mathrm{miss}_{c<d} + (1-\mathrm{miss}_{c<d})\frac{q}{q-1}r_- < c_{\mathrm{lb}}$.
+  \item \emph{$c \ge d+2$:} Markov's inequality yields $p_1(A) \le \frac{1}{q^2 \sigma} < c_{\mathrm{lb}}$.
+  \item \emph{$c = d$, $s \ge s_{\mathrm{hi}}$:} For $q \in \{4, 5\}$, $40$-step Cantelli intervals on $[\frac{r_+}{1-s_{\mathrm{hi}}}, M_{\max}]$ stay $< c_{\mathrm{lb}}$; for $q = 3$, adaptive Stepped-SoS dyadic subdivision via Schur-convexity ($\sum_{i \ge 2} r_i^2 \le k U_{\max}^2 + (R_{\max} - k U_{\max})^2$ with $U_{\max} = \min(r_B, r_- M_B / r_A)$) empties $[\frac{r_+}{1-s_{\mathrm{hi}}}, M_{\max}] \times [r_+, 1]$ completely, and empties $c = d+1$ down to $M_1 = \frac{9}{5}$ where $1$-line Matching gives $< c_{\mathrm{lb}}$.
+  \item \emph{$c = d+1$ ($q = 4, 5$):} On $\F_4^n$, $1$-line Matching closes $[1, M_{\max}]$ directly. On $\F_5^n$ ($d \ge 3$), $1$-line Matching closes $M \le \frac{38}{10}$, while on $[\frac{38}{10}, M_{\max}]$ the $S_3$-triad inequality $\mathbf{1}_{X=1} \le S_3 - 2(X_1 X_2 + X_1 X_3 + X_2 X_3) + 3 X_1 X_2 X_3 + T - 2\sum_{r \ge 2} X_{2r} X_{2r+1}$ (Lean~4 \texttt{s3\_triad\_indicator\_ineq\_int}), the collinearity cap $s_{123} \le 2 r_- M$ (derived by averaging $\bar{p}_{\mathrm{tr}}(e + w) \le r_-$ over $w \in W$), and sequential $4$D box subdivision ($\le 250$ leaves) push every branch strictly below $c_{\mathrm{lb}} = \frac{7603}{10000}$.
+\end{itemize}
+
+\section{Exact High-Weight Spectra and Simplex-Vertex Dominance}
+
+We now prove the new spectral and high-dimension cuts of Theorem~\ref{thm:spectra} that unlock $(4, 2)$, $(4, d \ge 3)$, and all-dimension $\F_5$ exactness.
+
+\subsection{\texorpdfstring{Exact $\AG(3,4)$ Spectra up to $k=14$ and $\AG(4,4)$ Line-Free $k=5..9$}{Exact AG(3,4) Spectra up to k=14 and AG(4,4) Line-Free k=5..9}}
+
+For $(q=4, d=2)$, every $k$-element subset $S \subseteq \AG(3, 4)$ ($|S| = k \le 14$) spans dimension $m \in \{2, 3\}$ and either is line-free or contains a line:
+\begin{itemize}
+  \item \emph{Case~1 (No $3$ collinear points):} Choosing an affine $3$-frame $\{0, e_1, e_2, e_3\} \subseteq S$, a $5$-point extension with no $3$-collinear triple leaves only $1$-orbit under $\GL(3,4)$ (standard $5$-arc in $\AG(3,4)$); bitmask branch-and-bound with exact $21$-plane incremental capacity pruning ($n_1 + \min(\#h_0, 21 r)$) finds $\max N_1$ across $k = 5 \dots 14$.
+  \item \emph{Case~2 ($3$ collinear points on a line $\ell$, line-free):} Any line-free subset containing $3$ collinear points fixes a fourth point missing from $\ell$, invariant under a $144$-element subgroup of $\AGL(3,4)$ stabilizing $\ell$ and two transverse axes; reducing levels $k=6, 7$ to stabilizer orbits and running full branch-and-bound with exact capacity bounds $n_1 + \min(\#h_0, 21 r)$ exhausts all line-free sets up to $k=14$, yielding global maxima $\{44, 44, 48, 38, 35, 29, 25, 21, 18, 16, 15\}$ (including $2$-plane lifts $4 \cdot N_1^{\AG(2,4)}$).
+  \item \emph{Has-line ($k=5..14$):} Starting from the canonical $6$-point line+basis configuration $\{(0,0,0), \allowbreak (1,0,0), \allowbreak (2,0,0), \allowbreak (3,0,0), \allowbreak (0,1,0), \allowbreak (0,0,1)\}$ (with $m=2$ lifts $4 \cdot \{13, 11, 10, 7, 5, 4, 2, 1\}$ for $k=5..12$), $48$-element stabilizer pruning at levels $7, 8$ plus bitmask B\&B yields exact maxima $\{52, 44, 40, 36, 28, 24, 19, 16, 14, 12\}$.
+\end{itemize}
+Over the range $k = 9 \dots 14$, these exact hyperplane counts reduce $N_1^{\AG(3,4)}$ from the 2D fiber dual bounds $\{32, 29, 23, 21, 19, 17\}$ down to $\{29, 25, 21, 18, 16, 15\}$ (line-free) and $\{28, 24, 19, 16, 14, 12\}$ (has-line), breaking the $(4, 2)$ bottleneck at $\frac{11}{36 q^2}$ to reach $\frac{13}{40 q^2}$.
+
+In $\AG(4, 4)$ ($340$ hyperplanes), barycentric $S_5 \rtimes \mathrm{Gal}(\F_4/\F_2)$ chains establish exact dim-$4$ line-free maxima $\{135, 135, 123, 120, 109\}$ for $k = 5 \dots 9$, strictly dominated by the $m=3$ lifts $4 \cdot 35 = 140$ ($k=8$) and $4 \cdot 29 = 116$ ($k=9$). Similarly, dim-$5$ barycentric search at $(5,4), k=9$ yields exact maximum $378 \le 464$ ($378/1364 \le 116/340$).
+
+\subsection{\texorpdfstring{The Simplex-Vertex $1$-Hit Bound and All-Dimension Dominance in $\F_4$ and $\F_5$}{The Simplex-Vertex 1-Hit Bound and All-Dimension Dominance in F4 and F5}}
+
+\begin{lemma}[Simplex-Vertex $1$-Hit Bound and Non-Axis Survivor Lemma]\label{lem:simplex_vertex}
+Let $S \subseteq \AG(r, q)$ be a subset of size $|S| = k$ whose affine span is all of $\AG(r, q)$ ($r \ge 2$).
+\begin{enumerate}
+  \item Every vertex $v \in S$ admits an affine $r$-simplex $\{v, y_1, \dots, y_r\} \subseteq S$. A hyperplane $H$ with normal $a \in \PG(r-1, q)$ makes a $1$-hit at $v$ ($H \cap S = \{v\}$) only if $a \cdot (y_j - v) \neq 0$ for all $j = 1, \dots, r$. In the basis $\{y_j - v\}$, such normals belong to $\{1\} \times (\F_q^*)^{r-1}$, bounding $\deg_1(v) \le (q-1)^{r-1}$ and hence $N_1(S) = \sum_{v \in S} \deg_1(v) \le k (q-1)^{r-1}$.
+  \item If in addition $v$ has a neighbor $y^* \in S \setminus \{v\}$ outside the $r$ coordinate axes of $\{y_j - v\}$ (Hamming weight $w \ge 2$ in that basis), then $\deg_1(v)$ is further restricted by $a \cdot (y^* - v) \neq 0$ to at most $\mathrm{surv}_q(r, w) := \bigl|\{a \in \{1\} \times (\F_q^*)^{r-1} : \sum_{j \le w} a_j \neq 0\}\bigr|$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(1) counts projective vectors in $\PG(r-1, q)$ with all $r$ coordinates nonzero relative to $\{y_j - v\}$ (summed in Lean~4 \texttt{simplex\_vertex\_hit\_bound}). For (2), multiplicative transitivity of $\F_q^*$ rescales any weight-$w$ vector to $\sum_{i=1}^w e_i$ while preserving $\{1\} \times (\F_q^*)^{r-1}$ up to a single scalar.
+\end{proof}
+
+Applying Lemma~\ref{lem:simplex_vertex} closes every remaining dimension $r \ge 2$ for $\F_5$ ($k=9$ line-free) and $\F_4$ ($k=8, 9$ line-free):
+\begin{itemize}
+  \item \emph{$\AG(r, 5)$, $k=9$ line-free ($r = 2 \dots \infty$):} At $r=2$, exhaustive check proves no $7$-arc exists and $\max N_1 = 16/30$ ($\implies 400/780 = \frac{20}{39}$). At $r=3$ ($155$ planes), $\mathrm{AGL}(3,5)$ orbit-chain search starting from $\{0,e_1,e_2,e_3\}$ proves dim-$3$ $N_1 \le 74 \le 80$ ($5 \cdot 74 = 370 \le 400$). At $r=4$ ($780$ hyperplanes), Lemma~\ref{lem:simplex_vertex} gives $64$ hyperplanes per vertex; if every $v \in S$ admits two distinct non-axis neighbor directions in $S$, checking all $152$ projective weight-$\ge 2$ directions shows $\le 44$ surviving hyperplanes, giving $N_1 \le 9 \cdot 44 = 396 \le 400$ (\emph{Case~I}); otherwise some vertex $0 \in S$ has all $4$ points outside $\{0,e_1..e_4\}$ on axes or on at most one extra projective direction ($c_5 \in \{0,1,2,3\}$ since $c_5=4$ yields a full line), and checking all $\binom{12}{4} + 152\sum_{c_5=1}^3 \binom{4}{c_5}\binom{12}{4-c_5} = 201{,}743$ configurations gives $N_1 \le 320 \le 400$ (\emph{Case~II}). At $r=5$ ($3905$ hyperplanes), exact kernel evaluation gives $\max_{w=2}^5 \mathrm{surv}_5(5, w) = 208$; if every vertex $u \neq 0$ admits $\ge 6$ neighbor directions in $S$, it lies outside every $5$-axis frame and satisfies $\deg_1(u) \le 208$, leaving at most one center vertex at $\le 256$ and giving $N_1 \le 256 + 8 \cdot 208 = 1920 \le 2000$ ($1920/3905 \le \frac{20}{39}$). The only exception would require a second $5$-axis star, impossible because every line-free $5$-axis star of size $9$ has axis multiplicities $(3,2,1,1,1)$ or $(2,2,2,1,1)$ (as $4$ on an axis creates a $5$-line), and exhaustive verification across all such stars shows every $u \neq 0$ spans $\ge 6$ directions. Finally, for all $r \ge 6$, Lemma~\ref{lem:simplex_vertex}(1) gives $N_1 \le 9 \cdot 4^{r-1} \le \frac{20}{39} \cdot \frac{5(5^r-1)}{4}$ ($\frac{9216}{19530} \le \frac{20}{39}$ at $r=6$, decreasing strictly by $\frac{4(5^r-1)}{5^{r+1}-1} < \frac{4}{5}$ for all $r \ge 6$). Thus $\mathrm{drop}_{\mathrm{free}}(5, 9, d \ge 3) \ge \frac{56}{195}$ unconditionally!
+  \item \emph{$\AG(r, 4)$, $k=8, 9$ line-free ($r \ge 5$):} By exact analogy, for line-free $\F_4$ sets no axis carries $> 2$ nonzero points; hence $5$-axis stars at $k=8$ ($\max_{w=2}^5 \mathrm{surv}_4(5,w) = 63$, $(2,2,1,1,1)$ gives $\ge 6$ dirs $\implies 81 + 7 \cdot 63 = 522 \le 560$) and $6$-axis stars at $k=9$ ($\max_{w=2}^6 \mathrm{surv}_4(6,w) = 189$, $(2,2,1,1,1,1)$ gives $\ge 7$ dirs $\implies 243 + 8 \cdot 189 = 1755 \le 1856$), paired with Lemma~\ref{lem:simplex_vertex}(1) for $r \ge 6$ ($k=8$: $8\cdot 3^5/5460 \le \frac{140}{340}$) and $r \ge 7$ ($k=9$: $9\cdot 3^6/21844 \le \frac{116}{340}$), establish $\mathrm{drop}_{\mathrm{free}}(4,8,d \ge 3) = \frac{115}{340}$ and $\mathrm{drop}_{\mathrm{free}}(4,9,d \ge 3) = \frac{139}{340}$ in all dimensions.
+\end{itemize}
+
+For $q = 3, 4, 5$, we retain all $17$ exact 2D fiber-profile duals~\cite{ErikssonC57} (specifically closing the $(4, d \ge 3)$ valley $K \in \{8..16\}$ and $(5, d \ge 3)$ $K \in \{10, 11\}$ via $\E[c_1 - \mu f_2] \le M_{\mathrm{cert}}$ and $\E[f_2] \le q^{-2} K(K-1)$), all $46$ exact $1$D hyperplane partition duals, and exact dimension-exhaustive $\F_3$ spectra ($N_1^{\AG(4,3)} \le \{35,29,24,21\}$ free, $\{36,32,27,20\}$ has-line, verified across $\AG(5..8,3)$).
+
+\section{\texorpdfstring{Bernstein-Secant Certificates, Subcase 2b, and Complete $\F_5$ Exactness}{Bernstein-Secant Certificates, Subcase 2b, and Complete F5 Exactness}}
+
+When $A \subseteq \F_q^n$ satisfies $\mu_{\mathrm{line}}(A) < (1-\eta_0)\alpha^2$ (Theorem~\ref{thm:stability}), projecting onto a random $(d+1)$-flat $W$ ($K := |W \cap A|$, $\lambda := q^{d+1}\alpha = \E[K]$) with $d_{\mathrm{den}} := \frac{q^{d_0}-1}{q^{d_0}}$, $m_2^{\mathrm{lo}} := \frac{q^{d_0+1}-1}{q^{d_0+1}}$, $m_2^{\mathrm{hi}} := m_2^{\mathrm{lo}}$ ($d_0=2$) or $1$ ($d_0=3$), $m_3^{\mathrm{hi}} := \frac{(q^3-1)(q^2-1)}{q^5}$ ($d_0=2$) or $1$ ($d_0=3$), and $\varepsilon_{q,d_0} := \frac{q-1}{q(q^{d_0+1}-1)}$ gives the cubic factorial moment and strict convexity envelope~\cite{ErikssonC55,ErikssonC57}:
+\begin{align*}
+  \E[K(K-1)(K-2)] &\le (q - 2 - \eta_0)m_2^{\mathrm{hi}}\lambda^2 + m_3^{\mathrm{hi}}\lambda^3,\\
+  \E\Bigl[\mathbf{1}_{\mathrm{has}}\Bigl(1 - \frac{K - q}{q(q-1) + d_{\mathrm{den}}\lambda}\Bigr)_+^2\Bigr] &\le p(\lambda) := \frac{(1-\eta_0)m_2^{\mathrm{hi}}\lambda^2}{q(q-1) + d_{\mathrm{den}}\lambda}.
+\end{align*}
+Across $45$ subintervals $[\lambda_A, \lambda_B] \subseteq [\lambda_{\min}, q + t]$ spanning the five regimes (Table~\ref{tab:subcase2b}), rational dual parameters $(c_0, c_1, c_2^+, c_2^-, c_3^-, \gamma)$ ($c_2 = c_2^+ - c_2^-$, $c_2^\pm, c_3^-, \gamma \ge 0$) specify $Q(k) := c_0 + c_1 k + c_2 k(k-1) - c_3^- k(k-1)(k-2)$ checked against $\mathrm{drop}_{\mathrm{free}}(k)$ ($k \le K_0$) and $\mathrm{drop}_{\mathrm{has}}(k)$ (weight $\gamma(1 - \frac{k-q}{q(q-1)+d_{\mathrm{den}}\lambda_A})_+^2$) together with cubic tail dominance against the monotone Jensen--JBS function $\Delta_{\mathrm{JP}}(q, k) := \frac{q-1}{q} - \frac{q-1}{q-1+(k-2q+q^2/k)}$ for all $k \ge K_0 + 1$. Using the convex secant $p(\lambda_A) + s(\lambda - \lambda_A)$ on $[\lambda_A, \lambda_B]$ yields degree-$3$ Bernstein coefficients $b_0, b_1, b_2, b_3 > 0$, proving $\mathrm{drop}(\lambda) > \tau$ on all of $[\lambda_{\min}, q + t]$.
+
+For $\lambda < \lambda_{\min}$, $p_1(A) \le \lambda_{\min}/q \le \frac{q-1}{q} - \tau$; for $\lambda > q + t$ (Subcase~2b), Paley--Zygmund above $u_{\mathrm{cut}} = \lfloor \Delta_{\mathrm{JP}}(q, 2q)/a_q \rfloor$ with $a_q = \frac{s_N}{s_D}\min_{1 \le u \le q}\min(\Delta_{\mathrm{free}}(q+u), \Delta_{\mathrm{has}}(q+u))/u$ secures $\mathrm{drop}(\lambda) \ge a_q t - \frac{a_q^2(t^2 + q + t)}{4\Delta_{\mathrm{JP}}(q, q + u_{\mathrm{cut}})} - \varepsilon_{q, d_0} > \tau$.
+
+\paragraph{Complete Resolution of $\F_5$ ($d \ge 2$) and Universal Hierarchy.}
+In regime $(5, d \ge 3)$, the stronger $\mathrm{drop}_{\mathrm{free}}(5, 9, d \ge 3) \ge \frac{56}{195}$ and Theorem~\ref{thm:spectra} yield target $\tau = \frac{43}{1000}$, so every subset $A \subseteq \F_5^n$ with $\mu_{\mathrm{line}}(A) < (1 - \eta_0)\alpha^2$ obeys
+\[
+  \limsup_{n \to \infty} p_1(A) \le \frac{4}{5} - \frac{43}{1000} = \frac{757}{1000} < \frac{7603}{10000} < c_5(\infty, 0) \le c_5(d, 0) \qquad (\forall\, d \ge 3).
+\]
+Consequently, no sequence of subsets with $\mu_{\mathrm{line}}(A) < (1-\eta_0)\alpha^2$ can even approach $c_5(d, 0)$, whereas every sequence with $\mu_{\mathrm{line}}(A) \ge (1-\eta_0)\alpha^2$ and $p_1(A) \ge p_1(n, d) > \frac{7603}{10000}$ forces $A$ to be a codimension-$d$ affine subspace ($p_1(A) = p_1(n, d)$) by Theorem~\ref{thm:stability}. Letting $n \to \infty$ gives $\lambda^*_5(d, 1) = c_5(d, 0)$ for every $d \ge 3$; combined with $(5,2)$ exactness ($\frac{96}{125}$)~\cite{ErikssonC55} and $q \ge 7$ exactness~\cite{ErikssonC53}, $\lambda^*_q(d, 1) = c_q(d, 0)$ holds unconditionally for all prime powers $q \ge 5$ and all dimensions $d \ge 2$. Comparing normalized drops $q^2(\frac{q-1}{q} - \lambda^*_q(d,1))$ (with exact values $\frac{q-1}{q} \ge \frac{6}{7}$ at $q \ge 7, d=2$, $\frac{2346}{2401}$ at $q \ge 7, d \ge 3$, $\frac{4}{5}$ at $q=5, d=2$, and $>\frac{43}{40}$ at $q=5, d \ge 3$) yields the three universal thresholds $\frac{13}{40 q^2}$ ($\forall q \ge 3, d \ge 2$), $\frac{13}{32 q^2}$ ($\forall q \ge 3, d \ge 3$, since $\frac{1017}{2500} > \frac{13}{32}$), and $\frac{7}{16 q^2}$ ($\forall q \ge 4, d \ge 3$) of Theorem~\ref{thm:main}.
+
+\begin{table}[t]
+  \centering
+  \caption{Cycle~58 Bernstein-Secant and Subcase~2b certificate parameters.}
+  \label{tab:subcase2b}
+  \begin{tabular}{@{}lccccccc@{}}
+    \toprule
+    Regime & Pieces & $K_0$ & $\lambda_{\min}$ & $t$ & $s_N/s_D$ & Target $\tau$ & $\lambda_{\min}/q \le \frac{q-1}{q} - \tau$ \\
+    \midrule
+    $(3, 2)$       & $13$ & $60$  & $37/20$  & $19/5$  & $75/100$ & $39/800$  & $37/60 \le 1483/2400$ \\
+    $(3, d \ge 3)$ & $10$ & $80$  & $37/20$  & $27/10$ & $97/100$ & $113/2500$& $37/60 \le 4661/7500$ \\
+    $(4, 2)$       & $8$  & $100$ & $29/10$  & $13/5$  & $93/100$ & $13/640$  & $29/40 \le 467/640$ \\
+    $(4, d \ge 3)$ & $8$  & $60$  & $72/25$  & $11/5$  & $91/100$ & $7/256$   & $18/25 \le 185/256$ \\
+    $(5, d \ge 3)$ & $6$  & $120$ & $189/50$ & $3/2$   & $85/100$ & $43/1000$ & $189/250 \le 757/1000$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Formal Verification Architecture}
+
+The verification archive is hosted under the MIT license at\\
+\url{https://github.com/lluiseriksson/finite-field-affine-stats-f5-exactness-c58} (\texttt{v1.0.0}):
+\begin{enumerate}
+  \item \textbf{Zero-Dependency Lean~4.31.0} (\texttt{Lean4/}): Kernel-verifies via \texttt{by decide} with \texttt{0 sorry}, \texttt{0 warnings}, \texttt{0 Classical.choice}, and \texttt{0 Lean.\hspace{0pt}ofReduceBool}:
+  \begin{itemize}
+    \item Zero-axiom master theorems:\\ \texttt{thm\_euler\_lower\_bounds}, \texttt{theorem\_1\_quotient\_l1\_stability},\\ and \texttt{theorem\_3\_f5\_all\_d\_exactness\_and\_universal}.
+    \item \texttt{[propext]} master theorem: \texttt{theorem\_2\_spectra\_and\_duals\_c58} (including\\ \texttt{thm\_c58\_analytic\_cuts}).
+    \item Proved \texttt{Int}/\texttt{Nat} lemmas (\texttt{[propext, Quot.sound]}): \texttt{simplex\_vertex\_hit\_bound},\\ \texttt{bernstein\_cubic\_basis\_identity\_int}, \texttt{cubic\_tail\_monotone\_universal\_int},\\ \texttt{basin\_indicator\_quadratic\_ineq\_int}, and \texttt{s3\_triad\_indicator\_ineq\_int}.
+  \end{itemize}
+  Checks cover all rational Euler tails, all $5$ stability box/Cantelli/basin/triad branches across $[c_{\mathrm{lb}}, 1]$, exact $\AG(2,3)$, $\AG(2,4)$ has-line, $\AG(2,5)$ $(k=5,m=3)$, multinomial $\AG(5,4)$, $\AG(6,4)$, and $\AG(8,3)$ bounds, weight-$\ge 2$ survivor and Simplex-Vertex cuts, all $46$ partition duals, all $45$ Bernstein cubics, Subcase~2b tails, $\F_5$ exactness ($757/1000 < 7603/10000$), and all universal inequalities, while \nolinkurl{CertifiedSpectraAnd2DFiberTables} records the high-leaf-count spectra and 2D B\&B bounds verified in item~2.
+  \item \textbf{Dual Zero-Float Stdlib Python Suites} (\nolinkurl{verify_zero_float.py} and \nolinkurl{verify_independent.py}): Run standalone with zero cross-module imports and self-audit via Python \texttt{ast} to forbid all float literals and \texttt{float()} calls. Independently using distinct algorithms (\texttt{math.isqrt} vs.\ interval bisection, explicit vs.\ dual affine basis $\{63,62,61,59,47\}$ in $\AG(3,4)$, polynomial $\F_4$ arithmetic, distinct B\&B variable orderings with negative rejection tests for 2D duals, $q \in [3, 200]$ Euler bounds), both verify all exhaustive $\AG(2..8,3)$, $\AG(2..6,4)$ ($k \le 14$ in $\AG(3,4)$), $\AG(2..5,5)$ spectra, Simplex-Vertex cuts, $17$ 2D fiber duals, $46$ partition duals, and $45$ Bernstein-Secant cubics.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{Jamison1977}
+R.~E.~Jamison,
+\newblock Covering finite fields with cosets of subspaces,
+\newblock \emph{J. Combin. Theory Ser. A} \textbf{22} (1977), 253--266.
+
+\bibitem{BrouwerSchrijver1978}
+A.~E.~Brouwer and A.~Schrijver,
+\newblock The blocking number of an affine space,
+\newblock \emph{J. Combin. Theory Ser. A} \textbf{24} (1978), 251--253.
+
+\bibitem{Green2005}
+B.~Green,
+\newblock A Szemer\'edi-type regularity lemma in abelian groups, with applications,
+\newblock \emph{Geom. Funct. Anal.} \textbf{15} (2005), 340--376.
+
+\bibitem{EllenbergGijswijt2017}
+J.~S.~Ellenberg and D.~Gijswijt,
+\newblock On large subsets of $\F_q^n$ with no three-term arithmetic progression,
+\newblock \emph{Ann. of Math.} \textbf{185} (2017), 339--343.
+
+\bibitem{ErikssonC53}
+L.~Eriksson,
+\newblock Sub-unit translation spectral gaps, additive energy, $3$-bucket coset balance, and exact $1$-hitting thresholds for all prime powers $q \ge 7$,
+\newblock AIRR Science Preprint Series \texttt{ARR-2026-15RDBS4NMR8XE9M1} (Cycle 53), 2026.
+
+\bibitem{ErikssonC54}
+L.~Eriksson,
+\newblock Sharp $\bar{C}_4 = \frac{8}{9}$ translation spectral gap, $\bar{C}_5 = \frac{5}{8}$, and $1$-line matching pair-hit stability,
+\newblock AIRR Science Preprint Series \texttt{ARR-2026-5WVW1BC9AM9QRTZS} (Cycle 54), 2026.
+
+\bibitem{ErikssonC55}
+L.~Eriksson,
+\newblock Projective tangent-collision slices, cubic factorial-moment Bernstein duals, and exact $(q, d) = (5, 2)$ $1$-hitting thresholds,
+\newblock AIRR Science Preprint Series \texttt{ARR-2026-3B4WPVV1XE93A81S} and \texttt{ARR-2026-0G0VDWMF4H96S9G5} (Cycle 55), 2026.
+
+\bibitem{ErikssonC56}
+L.~Eriksson,
+\newblock Quotient-projection local $L^1$ stability, projected JBS cliffs, and universal $\frac{13}{48 q^2}$ bounds,
+\newblock AIRR Science Preprint Series \texttt{ARR-2026-1J5K8WQYFH8B49BC} (Cycle 56), 2026.
+
+\bibitem{ErikssonC57}
+L.~Eriksson,
+\newblock Two-dimensional fiber-profile duality and universal subspace-hitting thresholds beyond $\frac{11}{36 q^2}$,
+\newblock AIRR Science Preprint Series \texttt{ARR-2026-7DT0J5K0FF983VF5} (Cycle 57), 2026.
+\end{thebibliography}
+
+\end{document}

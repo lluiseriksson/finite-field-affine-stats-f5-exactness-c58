@@ -1,0 +1,11 @@
+import FiniteFieldAffineStatsF5ExactnessC58.MainTheorems
+
+#print axioms C58.bernstein_cubic_basis_identity_int
+#print axioms C58.cubic_tail_monotone_universal_int
+#print axioms C58.basin_indicator_quadratic_ineq_int
+#print axioms C58.s3_triad_indicator_ineq_int
+#print axioms C58.simplex_vertex_hit_bound
+#print axioms C58.thm_euler_lower_bounds
+#print axioms C58.theorem_1_quotient_l1_stability
+#print axioms C58.theorem_2_spectra_and_duals_c58
+#print axioms C58.theorem_3_f5_all_d_exactness_and_universal
