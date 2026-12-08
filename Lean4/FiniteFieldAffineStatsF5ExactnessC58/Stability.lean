@@ -6,7 +6,7 @@
     - Exact 5-branch Stability verification:
         * F_3^n (d=2 and d>=3) at eta0 = 1079/5000 (adaptive Stepped-SoS + 512 dyadic check),
         * F_4^n (d=2 and d>=3) at eta0 = 2499/10000 (et = 8/9*eta0, q_alpha = 8/3, 40-interval Cantelli),
-        * F_5^n (d>=3) at eta0 = 667/2000 (et = 5/8*eta0, q_alpha = 5/2, 40-interval Cantelli
+        * F_5^n (d>=3) at eta0 = 3347/10000 (et = 5/8*eta0, q_alpha = 5/2, 40-interval Cantelli
           + explicit pointwise slope condition + adaptive grouped S_3-triad box check).
 -/
 
@@ -42,7 +42,9 @@ theorem thm_euler_lower_bounds : checkEulerBounds = true := by decide
 
 /-! ### 2. Exact Quotient-Projection L^1 Stability Bilinear Basin Checker -/
 
-/-- Check corner non-positivity of bilinear/convex excess over `[0, u_max] x [0, v_max] x [ptr_lo, ptr_hi]`. -/
+/-- Check corner non-positivity of bilinear/convex excess over `[0, u_max] x [0, v_max] x [c_lb, 1]`.
+    By affinity in `ptr`, convexity in `v`, and linearity in `u`, checking `ptrLo = c_lb` and `1`
+    (alongside `ptrHi`) certifies `[0, u_max] x [0, v_max] x [c_lb, 1]`. -/
 def checkBilinearBasin (q : Nat) (uMax vMax ptrLo ptrHi a0 aq : Q) : Bool :=
   let A0 := qOfNat 2 * a0 - qSq a0
   let Aq := qOfNat 2 * aq - qSq aq
@@ -52,6 +54,7 @@ def checkBilinearBasin (q : Nat) (uMax vMax ptrLo ptrHi a0 aq : Q) : Bool :=
     qLe ex qZero
   qLe qZero a0 && qLe a0 qOne && qLe qZero aq && qLe aq qOne &&
   qLt qZero uMax && qLt uMax qOne && qLt qZero vMax && qLt vMax qOne &&
+  qLt qZero ptrLo && qLe ptrLo ptrHi && qLe ptrHi qOne &&
   corner ptrLo uMax qZero && corner ptrLo qZero vMax && corner ptrLo uMax vMax &&
   corner ptrHi uMax qZero && corner ptrHi qZero vMax && corner ptrHi uMax vMax &&
   corner qOne uMax qZero && corner qOne qZero vMax && corner qOne uMax vMax
@@ -225,6 +228,9 @@ def checkF3StabilityBranch (dMin : Nat) (cLb missCd a0 aq : Q) : Bool :=
   let muMin := rp / (qOne - shi)
   let M1 := qNorm 9 5
   let pp := qNorm (Int.ofNat (3 ^ dMin - 1)) (3 * (3 ^ (dMin + 1) - 1))
+  let ppHi := qNorm 1 9
+  let qd := qOfNat (3 ^ dMin)
+  let c0Ok := qLt qOne (qd * rp) && qLt (qd / qSq (qd * rp - qOne)) cLb
   let cltd := missCd + (qOne - missCd) * qNorm 3 2 * rm
   let cgt2 := qOne / (qOfNat 9 * sig)
   let vtxOk := qLe (qSq disc) (qOne - qOfNat 4 * eta0) && qLt (qOfNat 2 * rm) rp
@@ -233,11 +239,12 @@ def checkF3StabilityBranch (dMin : Nat) (cLb missCd a0 aq : Q) : Bool :=
     qLt (qOfNat 3 * qSq shi - qOfNat 2 * shi + eta0) qZero &&
     qLt qOne (sig * Mmax)
   let basinOk := checkBilinearBasin 3 (qOne - rp) (slo / (qOne - slo)) cLb ptrHi a0 aq
-  let branchOk := qLt cltd cLb && qLt cgt2 cLb
+  let branchOk := c0Ok && qLt cltd cLb && qLt cgt2 cLb
   let boxesOk :=
     f3BoxEmpty 22 shi rm sig true muMin Mmax rp qOne &&
     f3BoxEmpty 22 shi rm sig false M1 Mmax rp qOne
-  let cd1End := qLe (qOfNat 2 * pp * sig * M1) (qNorm 1 3) &&
+  let cd1End := qLt qOne (sig * qSq M1) &&
+    qLe (qOfNat 2 * ppHi * sig * M1) (qNorm 1 3) &&
     qLt (M1 / qOfNat 3 - pp * (sig * qSq M1 - qOne)) cLb &&
     qLt (rm * M1 / qOfNat 3) cLb
   vtxOk && rootOk && basinOk && branchOk && boxesOk && cd1End
@@ -269,9 +276,13 @@ def checkF4StabilityBranch (dMin : Nat) (cLb a0 aq : Q) : Bool :=
   let ptrHi := if dMin == 2 then qNorm 45 64 else qNorm 2835 4096
   let muMin := rp / (qOne - shi)
   let pp := qNorm (Int.ofNat (4 ^ dMin - 1)) (4 * (4 ^ (dMin + 1) - 1))
-  let missCd := if dMin == 2 then qNorm 1 16 else qNorm 1 16
+  let ppHi := qNorm 1 16
+  let qd := qOfNat (4 ^ dMin)
+  let c0Ok := qLt qOne (qd * rp) && qLt (qd / qSq (qd * rp - qOne)) cLb
+  let missCd := if dMin == 2 then qNorm 3 64 else qNorm 1 16
   let qa := qNorm 8 3
   let step := (Mmax - muMin) / qOfNat 40
+  c0Ok &&
   qLe (qSq disc) (qOne - qOfNat 4 * et) &&
   qLt (qOfNat 2 * rm) rp &&
   qLt qOne (sig * Mmax) &&
@@ -282,148 +293,153 @@ def checkF4StabilityBranch (dMin : Nat) (cLb a0 aq : Q) : Bool :=
   qLt (qOne / (qOfNat 16 * sig)) cLb &&
   qLt muMin Mmax &&
   cantelli40CheckAux sig rm cLb muMin step 40 &&
-  qLe (qOfNat 2 * pp * sig * Mmax) (qNorm 1 4) &&
+  qLe (qOfNat 2 * ppHi * sig * Mmax) (qNorm 1 4) &&
   qLt (Mmax / qOfNat 4 - pp * (sig * qSq Mmax - qOne)) cLb &&
   qLt (rm * Mmax / qOfNat 4) cLb
 
-def f5TriadBox (fuel : Nat) (rm sig cLb : Q)
-    (MA MB r1A r1B r2A r2B r3A r3B : Q) : Bool :=
+def fdivPos (a b : Int) : Int := if a ≤ 0 then 0 else a / b
+def cdivPos (a b : Int) : Int := if a ≤ 0 then 0 else (a + b - 1) / b
+
+/-- Conservative fixed-point Int (`S = 10^8`, zero-GCD) adaptive grouped `S_3`-triad box prover
+    on `[M0, Mmax] x [rp, 1] x [0, 1]^2` across `pp5 in [31/780, 1/25]` (`lcm = 19500`). -/
+def f5TriadBox (fuel : Nat) (rmHi sigLo S mA mB r1A r1B r2A r2B r3A r3B : Int) : Bool :=
   match fuel with
   | 0 => false
   | f + 1 =>
-    if qLt MB r1A || qLt r1B r2A || qLt MB (rAdd r1A r2A) || qLt r2B r3A || qLt MB (rAdd (rAdd r1A r2A) r3A) then
+    if mB < r1A || r1B < r2A || mB < r1A + r2A || r2B < r3A || mB < r1A + r2A + r3A then
       true
     else
-      let remMax := rMax qZero (rSub (rSub (rSub MB r1A) r2A) r3A)
-      let r4Ub := rMin r3B remMax
-      let tailMax := steppedSumSq remMax r3B
-      if qLt (rAdd (rAdd (rAdd (rSq r1B) (rSq r2B)) (rSq r3B)) tailMax) (rMul sig (rSq MA)) then true
+      let remMax := max 0 (mB - r1A - r2A - r3A)
+      let r4Ub := min r3B remMax
+      let tailMax2 :=
+        if r3B ≤ 0 then 0
+        else
+          let qt := remMax / r3B
+          let remt := remMax - qt * r3B
+          qt * r3B * r3B + remt * remt
+      if S * (r1B * r1B + r2B * r2B + r3B * r3B + tailMax2) < sigLo * mA * mA then
+        true
       else
-        let s123 := rSnap (rAdd (rAdd (rMul r1A r2A) (rMul r1A r3A)) (rMul r2A r3A))
-        let p123 := rSnap (rMul (rMul r1A r2A) r3A)
-        let z2Lb := rSnap (rMax qZero (rSub (rSub (rSub (rSub (rMul sig (rSq MA)) (rSq r1B)) (rSq r2B)) (rSq r3B)) (rSq r4Ub)))
-        let pp5 := qNorm 31 780
-        let pp5s := qNorm 62 780
-        let p3Nc3 := qNorm 3 125
-        let v1Nc := rSub (rSub (rDiv MB (qOfNat 5)) (rSub (rMul pp5s s123) (rMul p3Nc3 p123))) (rMul pp5 z2Lb)
-        let isCol := qLe s123 (rScaleInt (rMul rm MB) 2)
+        let rhsThresh := 7603 * 19500 * S * S
+        let s123Min := r1A * r2A + r1A * r3A + r2A * r3A
+        let p123MinHi := cdivPos (r1A * r2A * r3A) S
+        let sigMA2 := fdivPos (sigLo * mA * mA) S
+        let z2Lb := max 0 (sigMA2 - r1B * r1B - r2B * r2B - r3B * r3B - r4Ub * r4Ub)
+        let v1Nc := 3900 * mB * S - (2 * 775 * s123Min - 468 * p123MinHi + 775 * z2Lb)
+        let ncOk1 := v1Nc * 10000 < rhsThresh
+        let isCol := S * s123Min ≤ 2 * rmHi * mB
         let leafOk : Bool :=
-          if !qLt v1Nc cLb then false
+          if !ncOk1 then false
           else if !isCol then true
           else
-            -- Monotonic corner bounds for LA, LB (both affine in each coord, hence minimized on box corners):
-            -- Note 2*x1*x2 + 2*x1*x3 - x2*x3 decreases in x2? No: check 8 corners directly with precomputed 12 pairs!
-            let p1A2A := rMul r1A r2A
-            let p1A2B := rMul r1A r2B
-            let p1B2A := rMul r1B r2A
-            let p1B2B := rMul r1B r2B
-            let p1A3A := rMul r1A r3A
-            let p1A3B := rMul r1A r3B
-            let p1B3A := rMul r1B r3A
-            let p1B3B := rMul r1B r3B
-            let p2A3A := rMul r2A r3A
-            let p2A3B := rMul r2A r3B
-            let p2B3A := rMul r2B r3A
-            let p2B3B := rMul r2B r3B
-            let la000 := rSub (rScaleInt (rAdd p1A2A p1A3A) 2) p2A3A
-            let la001 := rSub (rScaleInt (rAdd p1A2A p1A3B) 2) p2A3B
-            let la010 := rSub (rScaleInt (rAdd p1A2B p1A3A) 2) p2B3A
-            let la011 := rSub (rScaleInt (rAdd p1A2B p1A3B) 2) p2B3B
-            let la100 := rSub (rScaleInt (rAdd p1B2A p1B3A) 2) p2A3A
-            let la101 := rSub (rScaleInt (rAdd p1B2A p1B3B) 2) p2A3B
-            let la110 := rSub (rScaleInt (rAdd p1B2B p1B3A) 2) p2B3A
-            let la111 := rSub (rScaleInt (rAdd p1B2B p1B3B) 2) p2B3B
-            let laMin := qMin (qMin (qMin la000 la001) (qMin la010 la011)) (qMin (qMin la100 la101) (qMin la110 la111))
-            let s1A := rSub r1A qOne
-            let s1B := rSub r1B qOne
-            let s00 := rAdd s1A r2A
-            let s01 := rAdd s1A r2B
-            let s10 := rAdd s1B r2A
-            let s11 := rAdd s1B r2B
-            let lb000 := rSub (rScaleInt (rAdd s00 r3A) 3) (rAdd (rAdd p1A2A p1A3A) p2A3A)
-            let lb001 := rSub (rScaleInt (rAdd s00 r3B) 3) (rAdd (rAdd p1A2A p1A3B) p2A3B)
-            let lb010 := rSub (rScaleInt (rAdd s01 r3A) 3) (rAdd (rAdd p1A2B p1A3A) p2B3A)
-            let lb011 := rSub (rScaleInt (rAdd s01 r3B) 3) (rAdd (rAdd p1A2B p1A3B) p2B3B)
-            let lb100 := rSub (rScaleInt (rAdd s10 r3A) 3) (rAdd (rAdd p1B2A p1B3A) p2A3A)
-            let lb101 := rSub (rScaleInt (rAdd s10 r3B) 3) (rAdd (rAdd p1B2A p1B3B) p2A3B)
-            let lb110 := rSub (rScaleInt (rAdd s11 r3A) 3) (rAdd (rAdd p1B2B p1B3A) p2B3A)
-            let lb111 := rSub (rScaleInt (rAdd s11 r3B) 3) (rAdd (rAdd p1B2B p1B3B) p2B3B)
-            let lbMin := qMin (qMin (qMin lb000 lb001) (qMin lb010 lb011)) (qMin (qMin lb100 lb101) (qMin lb110 lb111))
-            let twoS3PLb := rSnap (qMax laMin lbMin)
-            let v1Col := rSub (rSub (rDiv MB (qOfNat 5)) (rMul pp5 twoS3PLb)) (rMul pp5 z2Lb)
-            if qLt v1Col cLb then true
-            else if !qLt qZero z2Lb then false
+            let p1A2A := r1A * r2A; let p1A2B := r1A * r2B; let p1B2A := r1B * r2A; let p1B2B := r1B * r2B
+            let p1A3A := r1A * r3A; let p1A3B := r1A * r3B; let p1B3A := r1B * r3A; let p1B3B := r1B * r3B
+            let p2A3A := r2A * r3A; let p2A3B := r2A * r3B; let p2B3A := r2B * r3A; let p2B3B := r2B * r3B
+            let la000 := 2 * (p1A2A + p1A3A) - p2A3A; let la001 := 2 * (p1A2A + p1A3B) - p2A3B
+            let la010 := 2 * (p1A2B + p1A3A) - p2B3A; let la011 := 2 * (p1A2B + p1A3B) - p2B3B
+            let la100 := 2 * (p1B2A + p1B3A) - p2A3A; let la101 := 2 * (p1B2A + p1B3B) - p2A3B
+            let la110 := 2 * (p1B2B + p1B3A) - p2B3A; let la111 := 2 * (p1B2B + p1B3B) - p2B3B
+            let laMin := min (min (min la000 la001) (min la010 la011)) (min (min la100 la101) (min la110 la111))
+            let s1A := r1A - S; let s1B := r1B - S
+            let s00 := s1A + r2A; let s01 := s1A + r2B; let s10 := s1B + r2A; let s11 := s1B + r2B
+            let lb000 := 3 * S * (s00 + r3A) - (p1A2A + p1A3A + p2A3A)
+            let lb001 := 3 * S * (s00 + r3B) - (p1A2A + p1A3B + p2A3B)
+            let lb010 := 3 * S * (s01 + r3A) - (p1A2B + p1A3A + p2B3A)
+            let lb011 := 3 * S * (s01 + r3B) - (p1A2B + p1A3B + p2B3B)
+            let lb100 := 3 * S * (s10 + r3A) - (p1B2A + p1B3A + p2A3A)
+            let lb101 := 3 * S * (s10 + r3B) - (p1B2A + p1B3B + p2A3B)
+            let lb110 := 3 * S * (s11 + r3A) - (p1B2B + p1B3A + p2B3A)
+            let lb111 := 3 * S * (s11 + r3B) - (p1B2B + p1B3B + p2B3B)
+            let lbMin := min (min (min lb000 lb001) (min lb010 lb011)) (min (min lb100 lb101) (min lb110 lb111))
+            let twoS3PLb := max laMin lbMin
+            let v1Col775 := 3900 * mB * S - 775 * (twoS3PLb + z2Lb)
+            let v1Col780 := 3900 * mB * S - 780 * (twoS3PLb + z2Lb)
+            if max v1Col775 v1Col780 * 10000 < rhsThresh then true
+            else if z2Lb ≤ 0 then false
             else
-              let r4Eq3 := qLe (rAdd (rAdd r1B r2B) (rScaleInt r3B 2)) MA
-              let c3 := if r4Eq3 then qOfNat 2 else qOne
-              let q1A := rSq r1A; let q1B := rSq r1B
-              let q2A := rSq r2A; let q2B := rSq r2B
-              let q3A := rMul c3 (rSq r3A); let q3B := rMul c3 (rSq r3B)
-              let ss000 := rAdd (rAdd q1A q2A) q3A; let ss001 := rAdd (rAdd q1A q2A) q3B
-              let ss010 := rAdd (rAdd q1A q2B) q3A; let ss011 := rAdd (rAdd q1A q2B) q3B
-              let ss100 := rAdd (rAdd q1B q2A) q3A; let ss101 := rAdd (rAdd q1B q2A) q3B
-              let ss110 := rAdd (rAdd q1B q2B) q3A; let ss111 := rAdd (rAdd q1B q2B) q3B
-              let gaMax := qMax (qMax (qMax (rSub ss000 la000) (rSub ss001 la001)) (qMax (rSub ss010 la010) (rSub ss011 la011)))
-                                (qMax (qMax (rSub ss100 la100) (rSub ss101 la101)) (qMax (rSub ss110 la110) (rSub ss111 la111)))
-              let gbMax := qMax (qMax (qMax (rSub ss000 lb000) (rSub ss001 lb001)) (qMax (rSub ss010 lb010) (rSub ss011 lb011)))
-                                (qMax (qMax (rSub ss100 lb100) (rSub ss101 lb101)) (qMax (rSub ss110 lb110) (rSub ss111 lb111)))
-              let gColUb := rSnap (qMin gaMax gbMax)
-              let extraR4 := if r4Eq3 then qZero else rSq r4Ub
-              let v2Col := rAdd (rSub (rDiv MB (qOfNat 5)) (rMul (rMul pp5 sig) (rSq MB))) (rMul pp5 (rSnap (rAdd extraR4 gColUb)))
-              qLt v2Col cLb
+              let r4Eq3 := r1B + r2B + 2 * r3B ≤ mA
+              let c3 : Int := if r4Eq3 then 2 else 1
+              let q1A := r1A * r1A; let q1B := r1B * r1B
+              let q2A := r2A * r2A; let q2B := r2B * r2B
+              let q3A := c3 * (r3A * r3A); let q3B := c3 * (r3B * r3B)
+              let ss000 := q1A + q2A + q3A; let ss001 := q1A + q2A + q3B
+              let ss010 := q1A + q2B + q3A; let ss011 := q1A + q2B + q3B
+              let ss100 := q1B + q2A + q3A; let ss101 := q1B + q2A + q3B
+              let ss110 := q1B + q2B + q3A; let ss111 := q1B + q2B + q3B
+              let gaMax := max (max (max (ss000 - la000) (ss001 - la001)) (max (ss010 - la010) (ss011 - la011)))
+                               (max (max (ss100 - la100) (ss101 - la101)) (max (ss110 - la110) (ss111 - la111)))
+              let gbMax := max (max (max (ss000 - lb000) (ss001 - lb001)) (max (ss010 - lb010) (ss011 - lb011)))
+                               (max (max (ss100 - lb100) (ss101 - lb101)) (max (ss110 - lb110) (ss111 - lb111)))
+              let gColUb := min gaMax gbMax
+              let extraR4 := if r4Eq3 then 0 else r4Ub * r4Ub
+              let sigMB2 := fdivPos (sigLo * mB * mB) S
+              let diff2 := sigMB2 - (extraR4 + gColUb)
+              let v2Col775 := 3900 * mB * S - 775 * diff2
+              let v2Col780 := 3900 * mB * S - 780 * diff2
+              max v2Col775 v2Col780 * 10000 < rhsThresh
         if leafOk then true
         else
-          let dM := rDiv (rSub MB MA) (qOfNat 5)
-          let dr1 := rSub r1B r1A
-          let dr2 := rSub r2B r2A
-          let dr3 := rSub r3B r3A
-          if qLe dr1 dM && qLe dr2 dM && qLe dr3 dM then
-            let MM := rMid MA MB
-            f5TriadBox f rm sig cLb MA MM r1A r1B r2A r2B r3A r3B &&
-            f5TriadBox f rm sig cLb MM MB r1A r1B r2A r2B r3A r3B
-          else if qLe dr2 dr1 && qLe dr3 dr1 then
-            let rM := rMid r1A r1B
-            f5TriadBox f rm sig cLb MA MB r1A rM r2A r2B r3A r3B &&
-            f5TriadBox f rm sig cLb MA MB rM r1B r2A r2B r3A r3B
-          else if qLe dr3 dr2 then
-            let rM := rMid r2A r2B
-            f5TriadBox f rm sig cLb MA MB r1A r1B r2A rM r3A r3B &&
-            f5TriadBox f rm sig cLb MA MB r1A r1B rM r2B r3A r3B
+          let dM := (mB - mA) / 5
+          let dr1 := r1B - r1A
+          let dr2 := r2B - r2A
+          let dr3 := r3B - r3A
+          if dr1 ≤ dM && dr2 ≤ dM && dr3 ≤ dM then
+            let mM := (mA + mB) / 2
+            f5TriadBox f rmHi sigLo S mA mM r1A r1B r2A r2B r3A r3B &&
+            f5TriadBox f rmHi sigLo S mM mB r1A r1B r2A r2B r3A r3B
+          else if dr2 ≤ dr1 && dr3 ≤ dr1 then
+            let rM := (r1A + r1B) / 2
+            f5TriadBox f rmHi sigLo S mA mB r1A rM r2A r2B r3A r3B &&
+            f5TriadBox f rmHi sigLo S mA mB rM r1B r2A r2B r3A r3B
+          else if dr3 ≤ dr2 then
+            let rM := (r2A + r2B) / 2
+            f5TriadBox f rmHi sigLo S mA mB r1A r1B r2A rM r3A r3B &&
+            f5TriadBox f rmHi sigLo S mA mB r1A r1B rM r2B r3A r3B
           else
-            let rM := rMid r3A r3B
-            f5TriadBox f rm sig cLb MA MB r1A r1B r2A r2B r3A rM &&
-            f5TriadBox f rm sig cLb MA MB r1A r1B r2A r2B rM r3B
+            let rM := (r3A + r3B) / 2
+            f5TriadBox f rmHi sigLo S mA mB r1A r1B r2A r2B r3A rM &&
+            f5TriadBox f rmHi sigLo S mA mB r1A r1B r2A r2B rM r3B
 
 def checkF5StabilityBranch : Bool :=
-  let eta0 := qNorm 667 2000
+  let eta0 := qNorm 3347 10000
   let et := qNorm 5 8 * eta0
   let cLb := qNorm 7603 10000
-  let disc := qNorm 407737 1000000
+  let disc := qNorm 202021 500000
   let rp := qMid qOne disc
   let rm := qDiv (qOne - disc) (qOfNat 2)
   let sig := ((qOne - eta0) * (qOne - eta0) - rm) / (qOne - rm)
-  let Mmax := qNorm 4753 1000
-  let slo := qNorm 237 1000
-  let shi := qNorm 563 1000
+  let Mmax := qNorm 9707 2000
+  let slo := qNorm 149 625
+  let shi := qNorm 351 625
   let muMin := rp / (qOne - shi)
   let pp5 := qNorm 31 780
+  let pp5Hi := qNorm 1 25
+  let qd5 := qOfNat 125
+  let c0Ok := qLt qOne (qd5 * rp) && qLt (qd5 / qSq (qd5 * rp - qOne)) cLb
   let M0 := qNorm 38 10
   let qa := qNorm 5 2
   let missCd := qNorm 1 25
   let step := (Mmax - muMin) / qOfNat 40
+  let S : Int := 100000000
+  let rmHi := cdivPos (rm.num * S) (Int.ofNat rm.den)
+  let sigLo := fdivPos (sig.num * S) (Int.ofNat sig.den)
+  let mB := cdivPos (Mmax.num * S) (Int.ofNat Mmax.den)
+  let rpLo := fdivPos (rp.num * S) (Int.ofNat rp.den)
+  c0Ok &&
   qLe (qSq disc) (qOne - qOfNat 4 * et) &&
   qLt (qOfNat 2 * rm) rp &&
   qLt qOne (sig * Mmax) &&
+  qLt qOne (sig * qSq M0) &&
   qLt (qa * qSq slo - qOfNat 2 * slo + eta0) qZero &&
   qLt (qa * qSq shi - qOfNat 2 * shi + eta0) qZero &&
   checkBilinearBasin 5 (qOne - rp) (slo / (qOne - slo)) cLb (qNorm 11904 15625) (qNorm 17 20) (qNorm 31 40) &&
   qLt (missCd + (qOne - missCd) * qNorm 5 4 * rm) cLb &&
   qLt (qOne / (qOfNat 25 * sig)) cLb &&
   cantelli40CheckAux sig rm cLb muMin step 40 &&
-  qLe (qOfNat 2 * pp5 * sig * Mmax) (qNorm 1 5) &&
+  qLe (qOfNat 2 * pp5Hi * sig * Mmax) (qNorm 1 5) &&
   qLt (rm * Mmax / qOfNat 5) cLb &&
   qLt (M0 / qOfNat 5 - pp5 * (sig * qSq M0 - qOne)) cLb &&
-  f5TriadBox 36 rm sig cLb M0 Mmax rp qOne qZero qOne qZero qOne
+  f5TriadBox 36 rmHi sigLo S 380000000 mB rpLo S 0 S 0 S
 
 theorem thm_f3_d2_stability : checkF3StabilityBranch 2 (qNorm 16 27) (qNorm 2 27) (qNorm 21 40) (qNorm 7 8) = true := by decide
 theorem thm_f3_d3_stability : checkF3StabilityBranch 3 (qNorm 5601 10000) (qNorm 1 9) (qNorm 3 5) (qNorm 7 8) = true := by decide

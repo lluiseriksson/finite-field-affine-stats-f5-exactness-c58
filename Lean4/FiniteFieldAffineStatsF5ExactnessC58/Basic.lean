@@ -2,7 +2,7 @@
   FiniteFieldAffineStatsF5ExactnessC58/Basic.lean
   Zero-dependency core primitives for Cycle 58:
     - Exact normalized rational arithmetic `Q` (`Int x Nat`),
-    - Exact sound finite-field JBS / Cauchy-Schwarz hyperplane bounds (`dropJP`, `p1JbsSound`),
+    - Exact sound finite-field JBS / Cauchy-Schwarz & Cantelli hyperplane bounds (`dropCant`, `p1JbsSound`),
     - Line-cover multiplicity bound `lMaxUb` & sound full-line witness `psiTheta`,
     - Piecewise cubic Bernstein verifier (`bernsteinCubicCoeffs`, `CubicPiece`),
     - `OrderedCommRing` universal polynomial normalization engine for continuous identities.
@@ -121,13 +121,15 @@ def geomSum (q : Nat) : Nat → Nat
   | 0 => 0
   | n + 1 => geomSum q n * q + 1
 
-def dropJP (q k : Nat) : Q :=
+/-- Sound one-sided Cantelli lower bound on `(q - 1)/q - p_1(S)` valid for all `k > q` and `d >= 2`:
+    using `mu_1 = k/q` and `mu_2 <= k(k-1)/q^2`, so `Var <= k(q-1)/q^2` and `P(X = 1) <= P(X <= 1) <= Var / (Var + (mu_1 - 1)^2)`,
+    combined with parallel-pencil bound `p_1(S) <= (q - 1)/q`. Strictly increasing for all `k > q`. -/
+def dropCant (q k : Nat) : Q :=
   if k ≤ q then qZero
   else
     let u := k - q
-    let num := (q - 1) * u * u
-    let den := q * ((q - 1) * k + u * u)
-    qNorm (Int.ofNat num) den
+    let cand := qNorm (Int.ofNat ((q - 1) * k)) ((q - 1) * k + u * u)
+    qNorm (Int.ofNat (q - 1)) q - qMin (qNorm (Int.ofNat (q - 1)) q) cand
 
 /-! ### 2. Sound Second-Moment / Cauchy-Schwarz JBS Bounds and Line Multiplicity -/
 

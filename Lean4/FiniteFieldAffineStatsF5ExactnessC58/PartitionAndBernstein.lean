@@ -1,7 +1,7 @@
 /-
   FiniteFieldAffineStatsF5ExactnessC58/PartitionAndBernstein.lean
-  Exact 54 nu=0 Partition Dual checks (kernel `decide`), all 5 Cycle 58 Regime Certificates
-  (39 Pure-Cubic psi_theta Bernstein pieces, Subcase 2b tails), F_5 all-dimension exactness,
+  Exact 54 nu=0 Partition Dual checks (kernel `decide`), all 8 Cycle 58 Regime Branches
+  (61 Pure-Cubic psi_theta Bernstein pieces, Cantelli dropCant, Z-rescaled Subcase 2b), F_5 all-dimension exactness,
   and Universal Corollaries (21/(40 q^2), 89/(160 q^2), 31/(50 q^2)) in Lean 4.31.0.
 -/
 
@@ -37,7 +37,7 @@ def checkPartitionsNu0Ok (fuel rem mx left : Nat) (D murS rhsS : Int) (c1 q2 : N
           checkPartitionsNu0Ok f (rem - v) v (left - 1) D murS rhsS c1' q2'
 
 def checkSinglePartitionDualNu0 (q d0 k maxPlaneCap : Nat) (pub mur rhsMax : Q) : Bool :=
-  let mp := if maxPlaneCap == 0 then q * q else maxPlaneCap
+  let mp := if maxPlaneCap == 0 then (if d0 == 2 then q * q else k) else maxPlaneCap
   let D := Int.ofNat (mur.den * rhsMax.den)
   let murS := mur.num * Int.ofNat rhsMax.den
   let rhsS := rhsMax.num * Int.ofNat mur.den
@@ -127,9 +127,11 @@ theorem thm_all_54_partition_duals_exact : checkAll54PartitionDuals = true := by
 
 /-! ### 2. Certified Exhaustive Table Record (Dual-Verified in Zero-Float Python) -/
 
-/-- Exact tables verified exhaustively by both independent zero-float Python suites
-    (`verify_zero_float.py` and `verify_independent.py`) covering high-leaf-count
-    branch-and-bound spectra (including AG(3,3) cap <= 9) and 23 2D fiber duals. -/
+/-- Record of external exhaustive branch-and-bound spectra and all 23 two-dimensional
+    fiber-profile duals jointly verified by both independent zero-float Python suites
+    (`verify_zero_float.py` and `verify_independent.py`), while Lean 4 kernel-decides
+    Theorem 1, `AG(2,3)`, `AG(2,4)` has-line, high-dim envelopes, `C58` analytic cuts,
+    all 54 unconstrained `nu=0` partition duals, the 61 cubic Bernstein pieces, and Subcase 2b. -/
 structure CertifiedSpectraAnd2DFiberTables : Prop where
   ag33_free_exact         : True
   ag33_has_exact          : True
@@ -142,7 +144,7 @@ structure CertifiedSpectraAnd2DFiberTables : Prop where
   f43_2d_duals_verified   : True
   f53_2d_duals_verified   : True
 
-/-! ### 3. Pure-Cubic psi_theta Bernstein & Subcase 2b Verifier (39 Pieces) -/
+/-! ### 3. Zero-GCD Pure-Cubic psi_theta Bernstein & Subcase 2b Verifier (61 Pieces) -/
 
 def partLookup (xs : List PartEntry) (k : Nat) : Q :=
   match xs.find? fun e => e.k == k with
@@ -175,6 +177,14 @@ def f43TwoD : List (Nat × Q) :=
 def f53TwoD : List (Nat × Q) :=
   [(10, qNorm 116 225), (11, qNorm 71 150), (12, qNorm 158 375), (13, qNorm 151 375)]
 
+def dropCantR (q k : Nat) : Q :=
+  if k ≤ q then qZero
+  else
+    let u := k - q
+    let nd := (q - 1) * k
+    let c : Q := ⟨Int.ofNat nd, nd + u * u⟩
+    rSub ⟨Int.ofNat (q - 1), q⟩ (rMin ⟨Int.ofNat (q - 1), q⟩ c)
+
 def p1JbsFastAux (D N1 N2 : Int) : Nat → Int → Nat → Nat → (Int × Nat)
   | 0, bNum, bDen, _ => (bNum, bDen)
   | j + 1, bNum, bDen, t =>
@@ -186,151 +196,174 @@ def p1JbsFastAux (D N1 N2 : Int) : Nat → Int → Nat → Nat → (Int × Nat)
       if numPos * Int.ofNat bDen ≤ bNum * Int.ofNat denT then (numPos, denT) else (bNum, bDen)
     p1JbsFastAux D N1 N2 j bN' bD' (t + 1)
 
-def p1JbsFast (q k d0 : Nat) : Q :=
+def p1JbsFast (q k d0 : Nat) (exactD : Bool := false) : Q :=
   if k == 0 then qZero
-  else if k == 1 then qNorm 1 q
+  else if k == 1 then ⟨1, q⟩
   else
+    let exactPair := exactD || (d0 == 2)
     let m1d : Nat := q
-    let m2n : Nat := if d0 == 2 then k * (k - 1) * (q + 1) else k * (k - 1)
-    let m2d : Nat := if d0 == 2 then q * (q * q + q + 1) else q * q
+    let m2n : Nat := if exactPair then k * (k - 1) * (q ^ d0 - 1) else k * (k - 1)
+    let m2d : Nat := if exactPair then q * (q ^ (d0 + 1) - 1) else q * q
     let D : Int := Int.ofNat (m1d * m2d)
     let N1 : Int := Int.ofNat (k * m2d)
     let N2 : Int := Int.ofNat (m2n * m1d)
     let (bN0, bD0) := if k < q then (Int.ofNat k, q) else (1, 1)
     let (bN1, bD1) := p1JbsFastAux D N1 N2 (k + 3) bN0 bD0 2
-    let bestT := qNorm bN1 bD1
+    let bestT : Q := ⟨bN1, bD1⟩
     let csDen : Int := D + N2 - N1
     if 0 < csDen then
       let csNum : Int := Int.ofNat k * Int.ofNat m2d * Int.ofNat m1d + N2 * Int.ofNat m1d - Int.ofNat (k * k) * Int.ofNat m2d
-      let candCs := if csNum ≤ 0 then qZero else qNorm csNum (csDen.natAbs * m1d)
-      qMin bestT candCs
+      let candCs : Q := if csNum ≤ 0 then qZero else ⟨csNum, csDen.natAbs * m1d⟩
+      rMin bestT candCs
     else
       bestT
 
 def freeDropVal (reg : Nat) (k : Nat) : Q :=
   if reg == 32 then
     match tableLookup free33Vals k with
-    | some p => qNorm 2 3 - p
+    | some p => rSub ⟨2, 3⟩ p
     | none => qOfNat 10
-  else if reg == 33 then
+  else if reg == 33 || reg == 34 then
     let exF33 : List (Nat × Q) := [
-      (0, qNorm 2 3), (1, qNorm 1 3), (2, qNorm 13 60), (3, qNorm 13 60), (4, qNorm 4 15),
-      (5, qNorm 7 24), (6, qNorm 3 8), (7, qNorm 17 40), (8, qNorm 7 15), (9, qNorm 53 120)
+      (0, ⟨2, 3⟩), (1, ⟨1, 3⟩), (2, ⟨13, 60⟩), (3, ⟨13, 60⟩), (4, ⟨4, 15⟩),
+      (5, ⟨7, 24⟩), (6, ⟨3, 8⟩), (7, ⟨17, 40⟩), (8, ⟨7, 15⟩), (9, ⟨53, 120⟩)
     ]
     match tableLookup exF33 k with
     | some d => d
     | none =>
-      let ub0 := p1JbsFast 3 k 3
-      let ub1 := match tableLookup f33TwoD k with | some p => qMin ub0 p | none => ub0
-      let ub2 := if 10 ≤ k && k ≤ 15 then qMin ub1 (partLookup part33 k) else ub1
-      qMax (dropJP 3 k) (qNorm 2 3 - ub2)
+      let ub0 := p1JbsFast 3 k 3 (reg == 33)
+      let ub1 := match tableLookup f33TwoD k with | some p => rMin ub0 p | none => ub0
+      let ub2 := if 10 ≤ k && k ≤ 15 then rMin ub1 (partLookup part33 k) else ub1
+      rSub ⟨2, 3⟩ (rMin ⟨2, 3⟩ ub2)
   else if reg == 42 then
     let exF42 : List (Nat × Q) := [
-      (0, qOfNat 0), (1, qNorm 1 4), (2, qNorm 32 84), (3, qNorm 48 84),
-      (4, qNorm 44 84), (5, qNorm 44 84), (6, qNorm 48 84), (7, qNorm 38 84),
-      (8, qNorm 35 84), (9, qNorm 29 84), (10, qNorm 25 84), (11, qNorm 21 84),
-      (12, qNorm 18 84), (13, qNorm 16 84), (14, qNorm 15 84)
+      (0, qZero), (1, ⟨1, 4⟩), (2, ⟨32, 84⟩), (3, ⟨48, 84⟩),
+      (4, ⟨44, 84⟩), (5, ⟨44, 84⟩), (6, ⟨48, 84⟩), (7, ⟨38, 84⟩),
+      (8, ⟨35, 84⟩), (9, ⟨29, 84⟩), (10, ⟨25, 84⟩), (11, ⟨21, 84⟩),
+      (12, ⟨18, 84⟩), (13, ⟨16, 84⟩), (14, ⟨15, 84⟩)
     ]
     match tableLookup exF42 k with
-    | some p => qNorm 3 4 - p
+    | some p => rSub ⟨3, 4⟩ p
     | none =>
-      let ub0 := p1JbsFast 4 k 2
-      let ub1 := if 10 ≤ k && k ≤ 22 then qMin ub0 (partLookup part42Free k) else ub0
-      qMax (dropJP 4 k) (qNorm 3 4 - ub1)
-  else if reg == 43 then
+      let ub0 := p1JbsFast 4 k 2 true
+      let ub1 := if 10 ≤ k && k ≤ 22 then rMin ub0 (partLookup part42Free k) else ub0
+      rSub ⟨3, 4⟩ (rMin ⟨3, 4⟩ ub1)
+  else if reg == 43 || reg == 44 then
     let exF43 : List (Nat × Q) := [
-      (0, qNorm 3 4), (1, qNorm 1 2), (2, qNorm 127 340), (3, qNorm 63 340), (4, qNorm 79 340),
-      (5, qNorm 3 4 - qNorm 176 340), (6, qNorm 3 4 - qNorm 192 340), (7, qNorm 103 340),
-      (8, qNorm 115 340), (9, qNorm 139 340)
+      (0, ⟨3, 4⟩), (1, ⟨1, 2⟩), (2, ⟨127, 340⟩), (3, ⟨63, 340⟩), (4, ⟨79, 340⟩),
+      (5, rSub ⟨3, 4⟩ ⟨176, 340⟩), (6, rSub ⟨3, 4⟩ ⟨192, 340⟩), (7, ⟨103, 340⟩),
+      (8, ⟨115, 340⟩), (9, ⟨139, 340⟩)
     ]
     match tableLookup exF43 k with
     | some d => d
     | none =>
-      let ub0 := p1JbsFast 4 k 3
-      let ub1 := match tableLookup f43TwoD k with | some p => qMin ub0 p | none => ub0
-      let ub2 := if 9 ≤ k && k ≤ 22 then qMin ub1 (partLookup part43 k) else ub1
-      qMax (dropJP 4 k) (qNorm 3 4 - ub2)
+      let ub0 := p1JbsFast 4 k 3 (reg == 43)
+      let ub1 := match tableLookup f43TwoD k with | some p => rMin ub0 p | none => ub0
+      let ub2 := if 9 ≤ k && k ≤ 22 then rMin ub1 (partLookup part43 k) else ub1
+      rSub ⟨3, 4⟩ (rMin ⟨3, 4⟩ ub2)
   else
     let exF53 : List (Nat × Q) := [
-      (0, qNorm 4 5), (1, qNorm 3 5), (2, qNorm 187 390), (3, qNorm 83 260), (4, qNorm 31 195),
-      (5, qNorm 29 130), (6, qNorm 29 130), (7, qNorm 29 130), (8, qNorm 29 130), (9, qNorm 56 195)
+      (0, ⟨4, 5⟩), (1, ⟨3, 5⟩), (2, ⟨187, 390⟩), (3, ⟨83, 260⟩), (4, ⟨31, 195⟩),
+      (5, ⟨29, 130⟩), (6, ⟨29, 130⟩), (7, ⟨29, 130⟩), (8, ⟨29, 130⟩), (9, ⟨56, 195⟩),
+      (10, ⟨127, 390⟩)
     ]
     match tableLookup exF53 k with
     | some d => d
     | none =>
-      let ub0 := p1JbsFast 5 k 3
-      let ub1 := match tableLookup f53TwoD k with | some p => qMin ub0 p | none => ub0
-      let ub2 := if 11 ≤ k && k ≤ 20 then qMin ub1 (partLookup part53 k) else ub1
-      qMax (dropJP 5 k) (qNorm 4 5 - ub2)
+      let ub0 := p1JbsFast 5 k 3 (reg == 53)
+      let ub1 := match tableLookup f53TwoD k with | some p => rMin ub0 p | none => ub0
+      let ub2 := if 11 ≤ k && k ≤ 20 then rMin ub1 (partLookup part53 k) else ub1
+      rSub ⟨4, 5⟩ (rMin ⟨4, 5⟩ ub2)
 
 def hasDropVal (reg : Nat) (k : Nat) : Q :=
   if reg == 32 then
     if k ≤ 12 then
       match tableLookup has33Vals k with
-      | some p => qNorm 2 3 - p
+      | some p => rSub ⟨2, 3⟩ p
       | none => qZero
-    else qMax (dropJP 3 k) (qNorm 2 3 - p1JbsFast 3 k 2)
-  else if reg == 33 then
+    else rSub ⟨2, 3⟩ (rMin ⟨2, 3⟩ (p1JbsFast 3 k 2 true))
+  else if reg == 33 || reg == 34 then
     let exH33 : List (Nat × Q) := [
-      (3, qNorm (-1) 120), (4, qNorm 17 120), (5, qNorm 13 60),
-      (6, qNorm 7 24), (7, qNorm 47 120), (8, qNorm 53 120), (9, qNorm 1 2)
+      (3, ⟨-1, 120⟩), (4, ⟨17, 120⟩), (5, ⟨13, 60⟩),
+      (6, ⟨7, 24⟩), (7, ⟨47, 120⟩), (8, ⟨53, 120⟩), (9, ⟨1, 2⟩)
     ]
     match tableLookup exH33 k with
     | some d => d
     | none =>
-      let ub0 := p1JbsFast 3 k 3
-      let ub1 := match tableLookup f33TwoD k with | some p => qMin ub0 p | none => ub0
-      let ub2 := if 10 ≤ k && k ≤ 15 then qMin ub1 (partLookup part33 k) else ub1
-      qMax (dropJP 3 k) (qNorm 2 3 - ub2)
+      let ub0 := p1JbsFast 3 k 3 (reg == 33)
+      let ub1 := match tableLookup f33TwoD k with | some p => rMin ub0 p | none => ub0
+      let ub2 := if 10 ≤ k && k ≤ 15 then rMin ub1 (partLookup part33 k) else ub1
+      rSub ⟨2, 3⟩ (rMin ⟨2, 3⟩ ub2)
   else if reg == 42 then
     let exH42 : List (Nat × Q) := [
-      (4, qNorm 3 4 - qNorm 64 84), (5, qNorm 52 84), (6, qNorm 44 84), (7, qNorm 40 84),
-      (8, qNorm 36 84), (9, qNorm 28 84), (10, qNorm 24 84), (11, qNorm 19 84),
-      (12, qNorm 16 84), (13, qNorm 14 84), (14, qNorm 12 84)
+      (4, rSub ⟨3, 4⟩ ⟨64, 84⟩), (5, ⟨52, 84⟩), (6, ⟨44, 84⟩), (7, ⟨40, 84⟩),
+      (8, ⟨36, 84⟩), (9, ⟨28, 84⟩), (10, ⟨24, 84⟩), (11, ⟨19, 84⟩),
+      (12, ⟨16, 84⟩), (13, ⟨14, 84⟩), (14, ⟨12, 84⟩)
     ]
     match tableLookup exH42 k with
     | some v =>
-      if k == 4 then v else qNorm 3 4 - v
+      if k == 4 then v else rSub ⟨3, 4⟩ v
     | none =>
-      let ub0 := p1JbsFast 4 k 2
-      let ub1 := if 10 ≤ k && k ≤ 20 then qMin ub0 (partLookup part42Has k) else ub0
-      qMax (dropJP 4 k) (qNorm 3 4 - ub1)
-  else if reg == 43 then
+      let ub0 := p1JbsFast 4 k 2 true
+      let ub1 := if 10 ≤ k && k ≤ 20 then rMin ub0 (partLookup part42Has k) else ub0
+      rSub ⟨3, 4⟩ (rMin ⟨3, 4⟩ ub1)
+  else if reg == 43 || reg == 44 then
     let exH43 : List (Nat × Q) := [
-      (4, qNorm (-1) 340), (5, qNorm 47 340), (6, qNorm 79 340), (7, qNorm 95 340),
-      (8, qNorm 3 4 - qNorm 144 340), (9, qNorm 3 4 - qNorm 112 340)
+      (4, ⟨-1, 340⟩), (5, ⟨47, 340⟩), (6, ⟨79, 340⟩), (7, ⟨95, 340⟩),
+      (8, rSub ⟨3, 4⟩ ⟨144, 340⟩), (9, rSub ⟨3, 4⟩ ⟨112, 340⟩)
     ]
     match tableLookup exH43 k with
     | some d => d
     | none =>
-      let ub0 := p1JbsFast 4 k 3
-      let ub1 := match tableLookup f43TwoD k with | some p => qMin ub0 p | none => ub0
-      let ub2 := if 9 ≤ k && k ≤ 22 then qMin ub1 (partLookup part43 k) else ub1
-      qMax (dropJP 4 k) (qNorm 3 4 - ub2)
+      let ub0 := p1JbsFast 4 k 3 (reg == 43)
+      let ub1 := match tableLookup f43TwoD k with | some p => rMin ub0 p | none => ub0
+      let ub2 := if 9 ≤ k && k ≤ 22 then rMin ub1 (partLookup part43 k) else ub1
+      rSub ⟨3, 4⟩ (rMin ⟨3, 4⟩ ub2)
   else
     let exH53 : List (Nat × Q) := [
-      (5, qNorm (-1) 780), (6, qNorm 33 260), (7, qNorm 29 130), (8, qNorm 56 195), (9, qNorm 83 260)
+      (5, ⟨-1, 780⟩), (6, ⟨33, 260⟩), (7, ⟨29, 130⟩), (8, ⟨56, 195⟩), (9, ⟨83, 260⟩)
     ]
     match tableLookup exH53 k with
     | some d => d
     | none =>
-      let ub0 := p1JbsFast 5 k 3
-      let ub1 := match tableLookup f53TwoD k with | some p => qMin ub0 p | none => ub0
-      let ub2 := if 11 ≤ k && k ≤ 20 then qMin ub1 (partLookup part53 k) else ub1
-      qMax (dropJP 5 k) (qNorm 4 5 - ub2)
+      let ub0 := p1JbsFast 5 k 3 (reg == 53)
+      let ub1 := match tableLookup f53TwoD k with | some p => rMin ub0 p | none => ub0
+      let ub2 := if 11 ≤ k && k ≤ 20 then rMin ub1 (partLookup part53 k) else ub1
+      rSub ⟨4, 5⟩ (rMin ⟨4, 5⟩ ub2)
 
-def checkPieceExact (reg q d0 K0 : Nat) (eta0 targ : Q)
+def psiThetaR (q k : Nat) (theta : Q) : Q :=
+  let w := rSub qOne (rScaleInt theta (Int.ofNat (k - q)))
+  if qLe qZero w then w else rScaleInt w (Int.ofNat (lMaxUb q k))
+
+def bernsteinCubicPositiveR (L R a0 a1 a2 a3 : Q) : Bool :=
+  let w := rSub R L
+  let L2 := rSq L
+  let L3 := rMul L L2
+  let a0r := rSnap a0
+  let a1r := rSnap a1
+  let a2r := rSnap a2
+  let a3r := rSnap a3
+  let d0 := rAdd a0r (rAdd (rMul a1r L) (rAdd (rMul a2r L2) (rMul a3r L3)))
+  let d1 := rMul w (rAdd a1r (rAdd (rScaleInt (rMul a2r L) 2) (rScaleInt (rMul a3r L2) 3)))
+  let d2 := rMul (rSq w) (rAdd a2r (rScaleInt (rMul a3r L) 3))
+  let d3 := rMul (rMul w (rSq w)) a3r
+  let b0Ok := qLt qZero d0
+  let b1Ok := qLt qZero (rAdd (rScaleInt d0 3) d1)
+  let b2Ok := qLt qZero (rAdd (rScaleInt d0 3) (rAdd (rScaleInt d1 2) d2))
+  let b3Ok := qLt qZero (rAdd d0 (rAdd d1 (rAdd d2 d3)))
+  b0Ok && b1Ok && b2Ok && b3Ok
+
+def checkPieceExact (reg q d0 K0 : Nat) (exactD : Bool) (eta0 targ : Q)
     (dfPairs : List (Nat × Q)) (dhList : List (Nat × Q)) (p : CubicPiece) : Bool :=
-  let dDen := qNorm (Int.ofNat (q ^ d0 - 1)) (q ^ d0)
-  let m2Lo := if d0 == 2 then qNorm (Int.ofNat (q ^ 3 - 1)) (q ^ 3) else qNorm (Int.ofNat (q ^ 4 - 1)) (q ^ 4)
-  let m2Hi := if d0 == 2 then m2Lo else qOne
-  let m3Hi := if d0 == 2 then qNorm (Int.ofNat ((q ^ 3 - 1) * (q ^ 2 - 1))) (q ^ 5) else qOne
+  let dDen : Q := ⟨Int.ofNat (q ^ d0 - 1), q ^ d0⟩
+  let m2Lo : Q := ⟨Int.ofNat (q ^ (d0 + 1) - 1), q ^ (d0 + 1)⟩
+  let m2Hi := if exactD || (d0 == 2) then m2Lo else qOne
+  let m3Hi : Q := if exactD || (d0 == 2) then ⟨Int.ofNat ((q ^ (d0 + 1) - 1) * (q ^ d0 - 1)), q ^ (2 * d0 + 1)⟩ else qOne
   let qq1 := qOfNat (q * (q - 1))
   let K1 := K0 + 1
-  let c2 := p.c2p - p.c2n
-  let dPiece := Nat.lcm p.c0.den (Nat.lcm p.c1.den (Nat.lcm c2.den p.c3n.den))
-  let dSafe := if dPiece == 0 then 1 else dPiece
-  let n0 := p.c0.num * Int.ofNat (dSafe / p.c0.den)
+  let c2 := rSub p.c2p p.c2n
+  let d3Small := Nat.lcm p.c1.den (Nat.lcm c2.den p.c3n.den)
+  let dSafe := if d3Small == 0 then 1 else d3Small
   let n1 := p.c1.num * Int.ofNat (dSafe / p.c1.den)
   let n2 := c2.num * Int.ofNat (dSafe / c2.den)
   let n3 := p.c3n.num * Int.ofNat (dSafe / p.c3n.den)
@@ -338,50 +371,56 @@ def checkPieceExact (reg q d0 K0 : Nat) (eta0 targ : Q)
     let kf := Int.ofNat k
     let k1 := if k == 0 then 0 else Int.ofNat (k - 1)
     let k2 := if k ≤ 1 then 0 else Int.ofNat (k - 2)
-    ⟨n0 + n1 * kf + n2 * kf * k1 - n3 * kf * k1 * k2, dSafe⟩
+    rAdd p.c0 ⟨n1 * kf + n2 * kf * k1 - n3 * kf * k1 * k2, dSafe⟩
   let okSign :=
     qLt p.lamA p.lamB && qLe qZero p.c2p && qLe qZero p.c2n &&
     qLe qZero p.c3n && qLe qZero p.gam && qLe qZero p.theta
   let hasThetaPos := qLt qZero p.theta
   let okThetaRange :=
     if hasThetaPos then
-      qLe (p.theta * dDen * p.lamB) qOne && qLe qOne (p.theta * qOfNat (K1 - q))
+      qLe (rMul p.theta (rMul dDen p.lamB)) qOne && qLe qOne (rScaleInt p.theta (Int.ofNat (K1 - q)))
     else true
   let freeZip := dfPairs.all fun (k, fk) =>
     if reg == 32 && k ≥ 10 then true
     else qLe (evalPolyFast k) fk
   let okHas := dhList.all fun (k, dk) =>
-    let psi := psiTheta q k p.theta
+    let psi := psiThetaR q k p.theta
     qLe (rSub (evalPolyFast k) (rMul p.gam psi)) dk
+  let dcK1 := dropCantR q K1
   let okFreeTail :=
     if reg == 32 then true
     else
-      qLe (qOfNat 2 * c2 - qOfNat 3 * p.c3n * qOfNat (2 * K0 + 1)) qZero &&
-      qLe (p.c1 + qOfNat 2 * c2 * qOfNat K1 - qOfNat 3 * p.c3n * qOfNat (K1 * (K1 - 1))) qZero &&
-      qLe (evalPolyFast K1) (dropJP q K1)
+      qLe (rSub (rScaleInt c2 2) (rScaleInt p.c3n (3 * Int.ofNat (2 * K0 + 1)))) qZero &&
+      qLe (rSub (rAdd p.c1 (rScaleInt c2 (2 * Int.ofNat K1))) (rScaleInt p.c3n (3 * Int.ofNat (K1 * (K1 - 1))))) qZero &&
+      qLe (evalPolyFast K1) dcK1
   let okHasTail :=
     if hasThetaPos then
-      let ct2 := c2 - p.gam * (qOne + p.theta * qOfNat (q - 2)) / qq1
-      let ct3n := p.c3n - p.gam * p.theta / qq1
+      let ct2 := rSub c2 (rDiv (rMul p.gam (rAdd qOne (rScaleInt p.theta (Int.ofNat (q - 2))))) qq1)
+      let ct3n := rSub p.c3n (rDiv (rMul p.gam p.theta) qq1)
       let valK1 :=
-        p.c0 + p.c1 * qOfNat K1 + ct2 * qOfNat (K1 * (K1 - 1)) -
-          ct3n * qOfNat (K1 * (K1 - 1) * (K1 - 2))
+        rSub (rAdd (rAdd p.c0 (rScaleInt p.c1 (Int.ofNat K1)))
+                   (rScaleInt ct2 (Int.ofNat (K1 * (K1 - 1)))))
+             (rScaleInt ct3n (Int.ofNat (K1 * (K1 - 1) * (K1 - 2))))
       qLe qZero ct3n &&
-      qLe (qOfNat 2 * ct2 - qOfNat 3 * ct3n * qOfNat (2 * K0 + 1)) qZero &&
-      qLe (p.c1 + qOfNat 2 * ct2 * qOfNat K1 - qOfNat 3 * ct3n * qOfNat (K1 * (K1 - 1))) qZero &&
-      qLe valK1 (dropJP q K1)
+      qLe (rSub (rScaleInt ct2 2) (rScaleInt ct3n (3 * Int.ofNat (2 * K0 + 1)))) qZero &&
+      qLe (rSub (rAdd p.c1 (rScaleInt ct2 (2 * Int.ofNat K1))) (rScaleInt ct3n (3 * Int.ofNat (K1 * (K1 - 1))))) qZero &&
+      qLe valK1 dcK1
     else if reg == 32 then
-      qLe (qOfNat 2 * c2 - qOfNat 3 * p.c3n * qOfNat (2 * K0 + 1)) qZero &&
-      qLe (p.c1 + qOfNat 2 * c2 * qOfNat K1 - qOfNat 3 * p.c3n * qOfNat (K1 * (K1 - 1))) qZero &&
-      qLe (evalPolyFast K1 - p.gam) (dropJP q K1)
+      qLe (rSub (rScaleInt c2 2) (rScaleInt p.c3n (3 * Int.ofNat (2 * K0 + 1)))) qZero &&
+      qLe (rSub (rAdd p.c1 (rScaleInt c2 (2 * Int.ofNat K1))) (rScaleInt p.c3n (3 * Int.ofNat (K1 * (K1 - 1))))) qZero &&
+      qLe (rSub (evalPolyFast K1) p.gam) dcK1
     else true
-  let fac := if hasThetaPos then p.gam * (qOne - eta0) * m2Hi / qq1 else qZero
-  let a0 := if hasThetaPos then p.c0 - targ else p.c0 - p.gam - targ
+  let fac := if hasThetaPos then rDiv (rMul (rMul p.gam (rSub qOne eta0)) m2Hi) qq1 else qZero
+  let a0 := if hasThetaPos then rSub p.c0 targ else rSub (rSub p.c0 p.gam) targ
   let a1 := p.c1
-  let a2 := p.c2p * m2Lo - p.c2n * m2Hi - p.c3n * (qOfNat (q - 2) - eta0) * m2Hi - fac
-  let a3 := -p.c3n * m3Hi + (if hasThetaPos then fac * p.theta * dDen else qZero)
-  let (b0, b1, b2, b3) := bernsteinCubicCoeffs p.lamA p.lamB a0 a1 a2 a3
-  let okBs := qLt qZero b0 && qLt qZero b1 && qLt qZero b2 && qLt qZero b3
+  let a2 :=
+    rSub (rSub (rSub (rMul p.c2p m2Lo) (rMul p.c2n m2Hi))
+               (rMul p.c3n (rMul (rSub (qOfNat (q - 2)) eta0) m2Hi)))
+         fac
+  let a3 :=
+    rAdd (rScaleInt (rMul p.c3n m3Hi) (-1))
+         (if hasThetaPos then rMul fac (rMul p.theta dDen) else qZero)
+  let okBs := bernsteinCubicPositiveR p.lamA p.lamB a0 a1 a2 a3
   okSign && okThetaRange && freeZip && okHas && okFreeTail && okHasTail && okBs
 
 def checkChain (lamMin qPlusT : Q) : List CubicPiece → Bool
@@ -393,36 +432,47 @@ def checkChain (lamMin qPlusT : Q) : List CubicPiece → Bool
       | x :: xs => (prevB == x.lamA) && go x.lamB xs
     go p.lamB rest
 
-def checkSubcase2bAndSmallLam (q d0 : Nat) (lamMin tVal targ sFrac : Q)
+def checkSubcase2bAndSmallLam (q d0 K0 : Nat) (lamMin tVal targ sFrac : Q)
     (dfPairs : List (Nat × Q)) (dhList : List (Nat × Q)) : Bool :=
-  let exc := qNorm (Int.ofNat (q - 1)) (q * (q ^ (d0 + 1) - 1))
+  let exc : Q := ⟨Int.ofNat (q - 1), q * (q ^ (d0 + 1) - 1)⟩
+  let lookupPair (xs : List (Nat × Q)) (k : Nat) : Q :=
+    match xs.find? fun (kk, _) => kk == k with | some (_, v) => v | none => qOne
   let aqFull := (List.range q).foldl (fun acc u0 =>
     let u := u0 + 1
     let ku := q + u
-    let fk := match dfPairs.find? fun (kk, _) => kk == ku with | some (_, v) => v | none => qOne
-    let hk := match dhList.find? fun (kk, _) => kk == ku with | some (_, v) => v | none => qOne
-    let cand := qMin fk hk / qOfNat u
-    if u0 == 0 then cand else qMin acc cand
+    let cand := rDiv (rMin (lookupPair dfPairs ku) (lookupPair dhList ku)) (qOfNat u)
+    if u0 == 0 then cand else rMin acc cand
   ) qOne
-  let aq := aqFull * sFrac
-  let ucut := qFloorNat (qDiv (dropJP q (2 * q)) aq)
-  let bcut := dropJP q (q + ucut)
-  let quad := qSq tVal + qOfNat q + tVal
-  let f2b := aq * tVal - qSq aq * quad / (qOfNat 4 * bcut)
-  let smallLamOk := qLe (lamMin / qOfNat q) (qNorm (Int.ofNat (q - 1)) q - targ)
-  (ucut ≥ q) && qLt (aq * quad) (qOfNat 2 * bcut * tVal) && qLt targ (f2b - exc) && smallLamOk
+  let aq := rMul aqFull sFrac
+  let bcut := (List.range (K0 + 1 - 2 * q)).foldl (fun acc j =>
+    let k := 2 * q + j
+    rMin acc (rMin (lookupPair dfPairs k) (lookupPair dhList k))
+  ) (dropCantR q (K0 + 1))
+  let allUOk := (List.range (K0 - q)).all fun u0 =>
+    let u := u0 + 1
+    qLe (rMin bcut (rScaleInt aq (Int.ofNat u))) (rMin (lookupPair dfPairs (q + u)) (lookupPair dhList (q + u)))
+  let quad := rAdd (rSq tVal) (rAdd (qOfNat q) tVal)
+  let f2b := rSub (rMul aq tVal) (rDiv (rMul (rSq aq) quad) (rScaleInt bcut 4))
+  let smallLamOk := qLe (rDiv lamMin (qOfNat q)) (rSub ⟨Int.ofNat (q - 1), q⟩ targ)
+  qLt qZero bcut && allUOk && qLt (rMul aq quad) (rScaleInt (rMul bcut tVal) 2) && qLt targ (rSub f2b exc) && smallLamOk
 
-def checkRegimeCert (reg q d0 K0 : Nat) (eta0 lamMin tVal targ sFrac : Q) (pieces : List CubicPiece) : Bool :=
+def checkRegimeCert (reg q d0 K0 : Nat) (exactD : Bool) (eta0 lamMin tVal targ sFrac : Q) (pieces : List CubicPiece) : Bool :=
+  let shareAt : Nat := if reg == 33 || reg == 34 || reg == 43 || reg == 44 then 10 else if reg == 53 || reg == 54 then 11 else 999
   let dfPairs := (List.range (K0 + 1)).map fun k => (k, freeDropVal reg k)
-  let hasStart := q
-  let dhList := (List.range (K0 + 1 - hasStart)).map fun j =>
-    let k := hasStart + j
-    (k, hasDropVal reg k)
+  let dhList := (List.range (K0 + 1 - q)).map fun j =>
+    let k := q + j
+    let dv :=
+      if k ≥ shareAt then
+        match dfPairs.find? fun (kk, _) => kk == k with
+        | some (_, v) => v
+        | none => hasDropVal reg k
+      else hasDropVal reg k
+    (k, dv)
   checkChain lamMin (qOfNat q + tVal) pieces &&
-  (pieces.all fun p => checkPieceExact reg q d0 K0 eta0 targ dfPairs dhList p) &&
-  checkSubcase2bAndSmallLam q d0 lamMin tVal targ sFrac dfPairs dhList
+  (pieces.all fun p => checkPieceExact reg q d0 K0 exactD eta0 targ dfPairs dhList p) &&
+  checkSubcase2bAndSmallLam q d0 K0 lamMin tVal targ sFrac dfPairs dhList
 
-/-! ### 4. All 5 Sound Regime Certificates (39 Pure-Cubic Pieces) -/
+/-! ### 4. All 8 Sound Regime Certificates (61 Pure-Cubic Pieces, Zero dropJP) -/
 
 def pieces32 : List CubicPiece := [
   ⟨qNorm 89 50, qNorm 57 25, qNorm 333 500, qNorm (-1) 3, qNorm 47 493, qZero, qNorm 5 477, qNorm 29 144, qNorm 6 25⟩,
@@ -438,70 +488,114 @@ def pieces32 : List CubicPiece := [
 ]
 
 def pieces33 : List CubicPiece := [
-  ⟨qNorm 9 5, qNorm 23 10, qNorm 581 1000, qNorm (-80) 317, qNorm 19 350, qZero, qNorm 1 283, qNorm 57 403, qNorm 23 200⟩,
-  ⟨qNorm 23 10, qNorm 14 5, qNorm 663 1000, qNorm (-1) 3, qNorm 37 411, qZero, qNorm 1 118, qNorm 67 408, qNorm 209 1000⟩,
-  ⟨qNorm 14 5, qNorm 33 10, qNorm 333 500, qNorm (-134) 379, qNorm 1 10, qZero, qNorm 3 296, qNorm 75 488, qNorm 249 1000⟩,
-  ⟨qNorm 33 10, qNorm 19 5, qNorm 1181 2500, qNorm (-819) 3049, qNorm 283 3924, qZero, qNorm 23 3912, qNorm 289 3990, qNorm 26 125⟩,
-  ⟨qNorm 19 5, qNorm 43 10, qNorm 13 250, qNorm (-3) 40, qNorm 7 186, qZero, qNorm 1 280, qNorm 15 377, qNorm 241 1000⟩,
-  ⟨qNorm 43 10, qNorm 24 5, qNorm (-219) 500, qNorm 59 374, qZero, qNorm 3 439, qNorm 9 92750, qNorm 1 371, qNorm 27 125⟩,
-  ⟨qNorm 24 5, qNorm 53 10, qNorm (-459) 1000, qNorm 1 6, qZero, qNorm 1 120, qZero, qZero, qZero⟩,
-  ⟨qNorm 53 10, qNorm 11 2, qNorm (-153) 500, qNorm 46 433, qZero, qNorm 1 284, qZero, qZero, qZero⟩
+  ⟨qNorm 9 5, qNorm 23 10, qNorm 399997 600000, qNorm (-1) 3, qNorm 22 211, qZero, qNorm 2 151, qNorm 90 407, qNorm 57 200⟩,
+  ⟨qNorm 23 10, qNorm 14 5, qNorm 3280135387 4922600000, qNorm (-1) 3, qNorm 17 163, qZero, qNorm 2 151, qNorm 103 466, qNorm 57 200⟩,
+  ⟨qNorm 14 5, qNorm 33 10, qNorm 399997 600000, qNorm (-137) 383, qNorm 23 226, qZero, qNorm 4 385, qNorm 41 273, qNorm 51 200⟩,
+  ⟨qNorm 33 10, qNorm 19 5, qNorm 3328077603803 5037719400000, qNorm (-173) 482, qNorm 8 79, qZero, qNorm 1 98, qNorm 13 90, qNorm 51 200⟩,
+  ⟨qNorm 19 5, qNorm 43 10, qNorm 8249927 14600000, qNorm (-123) 392, qNorm 41 475, qZero, qNorm 1 126, qNorm 43 420, qNorm 6 25⟩,
+  ⟨qNorm 43 10, qNorm 24 5, qNorm (-2037521) 4200000, qNorm 5 28, qZero, qNorm 4 407, qZero, qZero, qZero⟩,
+  ⟨qNorm 24 5, qNorm 11 2, qNorm (-2037521) 4200000, qNorm 5 28, qZero, qNorm 4 407, qZero, qZero, qNorm 3 200⟩
+]
+
+def pieces34 : List CubicPiece := [
+  ⟨qNorm 9 5, qNorm 23 10, qNorm 399997 600000, qNorm (-1) 3, qNorm 22 211, qZero, qNorm 2 151, qNorm 90 407, qNorm 57 200⟩,
+  ⟨qNorm 23 10, qNorm 14 5, qNorm 3280135387 4922600000, qNorm (-1) 3, qNorm 17 163, qZero, qNorm 2 151, qNorm 103 466, qNorm 57 200⟩,
+  ⟨qNorm 14 5, qNorm 33 10, qNorm 399997 600000, qNorm (-137) 383, qNorm 23 226, qZero, qNorm 4 385, qNorm 41 273, qNorm 51 200⟩,
+  ⟨qNorm 33 10, qNorm 19 5, qNorm 3328077603803 5037719400000, qNorm (-173) 482, qNorm 8 79, qZero, qNorm 1 98, qNorm 13 90, qNorm 51 200⟩,
+  ⟨qNorm 19 5, qNorm 43 10, qNorm 17699801 39800000, qNorm (-125) 484, qNorm 37 500, qZero, qNorm 1 150, qNorm 7 85, qNorm 47 200⟩,
+  ⟨qNorm 43 10, qNorm 24 5, qNorm (-2037521) 4200000, qNorm 5 28, qZero, qNorm 4 407, qZero, qZero, qZero⟩,
+  ⟨qNorm 24 5, qNorm 11 2, qNorm (-2037521) 4200000, qNorm 5 28, qZero, qNorm 4 407, qZero, qZero, qZero⟩
 ]
 
 def pieces42 : List CubicPiece := [
-  ⟨qNorm 71 25, qNorm 167 50, qNorm 91 125, qNorm (-905) 3937, qNorm 25 1054, qZero, qNorm 3 4498, qNorm 1 11, qNorm 53 1000⟩,
-  ⟨qNorm 167 50, qNorm 96 25, qNorm 3 4, qNorm (-17) 62, qNorm 4 91, qZero, qNorm 1 476, qNorm 33 232, qNorm 13 125⟩,
-  ⟨qNorm 96 25, qNorm 217 50, qNorm 373 500, qNorm (-121) 438, qNorm 6 133, qZero, qNorm 1 449, qNorm 53 366, qNorm 109 1000⟩,
-  ⟨qNorm 217 50, qNorm 459 100, qNorm 187 250, qNorm (-103) 374, qNorm 13 290, qZero, qNorm 1 456, qNorm 35 242, qNorm 107 1000⟩,
-  ⟨qNorm 459 100, qNorm 509 100, qNorm 33 100, qNorm (-53) 354, qNorm 94 2957, qZero, qNorm 8 4639, qNorm 88 1057, qNorm 123 1000⟩,
-  ⟨qNorm 509 100, qNorm 559 100, qNorm (-121) 250, qNorm 41 312, qZero, qNorm 2 471, qNorm 19 600000, qNorm 1 500, qNorm 19 100⟩,
-  ⟨qNorm 559 100, qNorm 609 100, qNorm (-489) 1000, qNorm 13 98, qZero, qNorm 1 223, qZero, qZero, qZero⟩,
-  ⟨qNorm 609 100, qNorm 31 5, qNorm (-191) 500, qNorm 33 299, qZero, qNorm 1 292, qZero, qNorm 11 350, qZero⟩
+  ⟨qNorm 71 25, qNorm 167 50, qNorm 149999 200000, qNorm (-46) 175, qNorm 2 53, qZero, qNorm 1 500, qNorm 41 325, qNorm 17 200⟩,
+  ⟨qNorm 167 50, qNorm 96 25, qNorm 10245691375459 13721908200000, qNorm (-133) 484, qNorm 19 429, qZero, qNorm 1 469, qNorm 71 496, qNorm 21 200⟩,
+  ⟨qNorm 96 25, qNorm 217 50, qNorm 2384844097421 3278515800000, qNorm (-11) 41, qNorm 21 482, qZero, qNorm 1 474, qNorm 23 158, qNorm 21 200⟩,
+  ⟨qNorm 217 50, qNorm 459 100, qNorm 149999 200000, qNorm (-26) 93, qNorm 4 87, qZero, qNorm 1 439, qNorm 65 462, qNorm 11 100⟩,
+  ⟨qNorm 459 100, qNorm 509 100, qNorm 645190353 1929400000, qNorm (-1153) 7576, qNorm 257 7960, qZero, qNorm 17 9655, qNorm 545 6588, qNorm 1 8⟩,
+  ⟨qNorm 509 100, qNorm 559 100, qNorm (-264152639) 527800000, qNorm 23 174, qZero, qNorm 2 455, qZero, qZero, qNorm 19 100⟩,
+  ⟨qNorm 559 100, qNorm 609 100, qNorm (-47600487) 97400000, qNorm 13 98, qZero, qNorm 1 223, qZero, qZero, qNorm 1 40⟩,
+  ⟨qNorm 609 100, qNorm 31 5, qNorm (-47600487) 97400000, qNorm 13 98, qZero, qNorm 1 223, qZero, qZero, qNorm 1 40⟩
 ]
 
 def pieces43 : List CubicPiece := [
-  ⟨qNorm 71 25, qNorm 167 50, qNorm 181 250, qNorm (-619) 2753, qNorm 103 4450, qZero, qNorm 1 1542, qNorm 391 4316, qNorm 37 1000⟩,
-  ⟨qNorm 167 50, qNorm 96 25, qNorm 749 1000, qNorm (-107) 397, qNorm 17 398, qZero, qNorm 1 483, qNorm 50 363, qNorm 27 250⟩,
-  ⟨qNorm 96 25, qNorm 217 50, qNorm 92 125, qNorm (-80) 299, qNorm 19 430, qZero, qNorm 1 442, qNorm 37 255, qNorm 23 200⟩,
-  ⟨qNorm 217 50, qNorm 121 25, qNorm 28927 125000, qNorm (-2227) 22842, qNorm 957 41399, qZero, qNorm 64 49663, qNorm 126 1387, qNorm 57 500⟩,
-  ⟨qNorm 121 25, qNorm 267 50, qNorm (-11) 25, qNorm 27 223, qZero, qNorm 1 359, qNorm 167 1072000, qNorm 3 268, qNorm 167 1000⟩,
-  ⟨qNorm 267 50, qNorm 146 25, qNorm (-533) 1000, qNorm 61 403, qZero, qNorm 3 472, qZero, qZero, qZero⟩,
-  ⟨qNorm 146 25, qOfNat 6, qNorm (-533) 1000, qNorm 61 403, qZero, qNorm 3 472, qZero, qZero, qZero⟩
+  ⟨qNorm 71 25, qNorm 167 50, qNorm 149999 200000, qNorm (-113) 441, qNorm 14 395, qZero, qNorm 1 500, qNorm 31 261, qNorm 17 200⟩,
+  ⟨qNorm 167 50, qNorm 96 25, qNorm 177273625071 237785800000, qNorm (-47) 175, qNorm 19 450, qZero, qNorm 1 485, qNorm 14 103, qNorm 11 100⟩,
+  ⟨qNorm 96 25, qNorm 217 50, qNorm 3965185942811 5451187800000, qNorm (-119) 444, qNorm 11 246, qZero, qNorm 1 424, qNorm 33 226, qNorm 3 25⟩,
+  ⟨qNorm 217 50, qNorm 121 25, qNorm 13924808412709 59749708200000, qNorm (-19) 195, qNorm 8 343, qZero, qNorm 1 736, qNorm 91 971, qNorm 3 25⟩,
+  ⟨qNorm 121 25, qNorm 267 50, qNorm (-26300341) 68200000, qNorm 283 2687, qZero, qNorm 2 2303, qNorm 1 3000, qNorm 61 2879, qNorm 33 200⟩,
+  ⟨qNorm 267 50, qNorm 146 25, qNorm (-48400431) 86200000, qNorm 19 117, qZero, qNorm 3 395, qZero, qZero, qZero⟩,
+  ⟨qNorm 146 25, qOfNat 6, qNorm (-48400431) 86200000, qNorm 19 117, qZero, qNorm 3 395, qZero, qZero, qNorm 1 20⟩
+]
+
+def pieces44 : List CubicPiece := [
+  ⟨qNorm 71 25, qNorm 167 50, qNorm 149999 200000, qNorm (-113) 441, qNorm 14 395, qZero, qNorm 1 500, qNorm 31 261, qNorm 17 200⟩,
+  ⟨qNorm 167 50, qNorm 96 25, qNorm 149999 200000, qNorm (-119) 443, qNorm 3 71, qZero, qNorm 1 484, qNorm 65 478, qNorm 11 100⟩,
+  ⟨qNorm 96 25, qNorm 217 50, qNorm 3965185942811 5451187800000, qNorm (-119) 444, qNorm 11 246, qZero, qNorm 1 424, qNorm 33 226, qNorm 3 25⟩,
+  ⟨qNorm 217 50, qNorm 121 25, qNorm 44390883633517 195427546600000, qNorm (-41) 429, qNorm 13 563, qZero, qNorm 1 742, qNorm 64 687, qNorm 3 25⟩,
+  ⟨qNorm 121 25, qNorm 267 50, qNorm (-26300341) 68200000, qNorm 283 2687, qZero, qNorm 2 2303, qNorm 1 3000, qNorm 61 2879, qNorm 33 200⟩,
+  ⟨qNorm 267 50, qNorm 146 25, qNorm (-48400431) 86200000, qNorm 19 117, qZero, qNorm 3 395, qZero, qZero, qNorm 17 100⟩,
+  ⟨qNorm 146 25, qOfNat 6, qNorm (-48400431) 86200000, qNorm 19 117, qZero, qNorm 3 395, qZero, qZero, qZero⟩
 ]
 
 def pieces53 : List CubicPiece := [
-  ⟨qNorm 19 5, qNorm 43 10, qNorm 399 500, qNorm (-597) 2840, qNorm 79 4531, qZero, qNorm 1 2552, qNorm 220 2917, qNorm 47 1000⟩,
-  ⟨qNorm 43 10, qNorm 24 5, qNorm 799 1000, qNorm (-749) 3258, qNorm 97 3924, qZero, qNorm 2 2655, qNorm 91 901, qNorm 69 1000⟩,
-  ⟨qNorm 24 5, qNorm 53 10, qNorm 49 100, qNorm (-553) 4143, qNorm 83 4591, qZero, qNorm 3 4534, qNorm 633 4289, qNorm 69 1000⟩,
-  ⟨qNorm 53 10, qNorm 29 5, qNorm 514 3125, qNorm (-143) 2809, qNorm 52 4509, qZero, qNorm 1 1867, qNorm 543 4948, qNorm 83 1000⟩,
-  ⟨qNorm 29 5, qNorm 63 10, qNorm (-339) 1000, qNorm 141 1933, qNorm 1 847, qZero, qNorm 1 3787, qNorm 177 4928, qNorm 147 1000⟩,
-  ⟨qNorm 63 10, qNorm 13 2, qNorm (-107) 250, qNorm 43 454, qZero, qNorm 1 425, qZero, qZero, qZero⟩
+  ⟨qNorm 19 5, qNorm 43 10, qNorm 399999 500000, qNorm (-263) 1260, qNorm 25 1479, qZero, qNorm 1 1500, qNorm 63 859, qNorm 23 500⟩,
+  ⟨qNorm 43 10, qNorm 24 5, qNorm 399999 500000, qNorm (-73) 321, qNorm 1 42, qZero, qNorm 1 1401, qNorm 25 256, qNorm 17 250⟩,
+  ⟨qNorm 24 5, qNorm 53 10, qNorm 267998811 594500000, qNorm (-117) 955, qNorm 27 1495, qZero, qNorm 1 1297, qNorm 226 1463, qNorm 41 500⟩,
+  ⟨qNorm 53 10, qNorm 29 5, qNorm 192997529 1235500000, qNorm (-64) 1333, qNorm 46 4015, qZero, qNorm 2 3525, qNorm 167 1484, qNorm 11 125⟩,
+  ⟨qNorm 29 5, qNorm 63 10, qNorm (-509503837) 1918500000, qNorm 282 4997, qNorm 3 1195, qZero, qNorm 1 3249, qNorm 191 3849, qNorm 31 250⟩,
+  ⟨qNorm 63 10, qNorm 13 2, qNorm (-81400449) 224500000, qNorm 389 4906, qZero, qNorm 3 4720, qNorm 1 5000, qNorm 73 4757, qNorm 77 500⟩
+]
+
+def pieces54 : List CubicPiece := [
+  ⟨qNorm 19 5, qNorm 43 10, qNorm 399999 500000, qNorm (-247) 1184, qNorm 23 1364, qZero, qNorm 1 1500, qNorm 3 41, qNorm 23 500⟩,
+  ⟨qNorm 43 10, qNorm 24 5, qNorm 4795435139684339 6019870330500000, qNorm (-85) 372, qNorm 18 743, qZero, qNorm 1 1352, qNorm 102 1031, qNorm 7 100⟩,
+  ⟨qNorm 24 5, qNorm 53 10, qNorm 204999097 451500000, qNorm (-165) 1343, qNorm 1 56, qZero, qNorm 1 1337, qNorm 190 1239, qNorm 2 25⟩,
+  ⟨qNorm 53 10, qNorm 113 20, qNorm 292498703 648500000, qNorm (-109) 889, qNorm 3 166, qZero, qNorm 1 1296, qNorm 173 1120, qNorm 41 500⟩,
+  ⟨qNorm 113 20, qNorm 143 25, qNorm 210998977 511500000, qNorm (-28) 249, qNorm 7 409, qZero, qNorm 1 1353, qNorm 77 515, qNorm 41 500⟩,
+  ⟨qNorm 143 25, qNorm 23 4, qNorm 780986599 6700500000, qNorm (-514) 13401, qNorm 199 18680, qZero, qNorm 10 18339, qNorm 1587 14914, qNorm 9 100⟩,
+  ⟨qNorm 23 4, qNorm 29 5, qNorm (-369003167) 1583500000, qNorm 68 1391, qNorm 4 1297, qZero, qNorm 1 3120, qNorm 189 3428, qNorm 29 250⟩,
+  ⟨qNorm 29 5, qNorm 63 10, qNorm (-297502223) 1111500000, qNorm 129 2264, qNorm 9 3659, qZero, qNorm 1 3267, qNorm 239 4843, qNorm 31 250⟩,
+  ⟨qNorm 63 10, qNorm 13 2, qNorm (-90125493) 246500000, qNorm 21 262, qZero, qNorm 3 4376, qNorm 1 5000, qNorm 77 4957, qNorm 77 500⟩
 ]
 
 theorem thm_cert_3_2 :
-    checkRegimeCert 32 3 2 60 (qNorm 1079 5000) (qNorm 89 50) (qOfNat 3) (qNorm 11 160) (qNorm 99 100) pieces32 = true := by
+    checkRegimeCert 32 3 2 60 true (qNorm 1079 5000) (qNorm 89 50) (qOfNat 3) (qNorm 11 160) (qNorm 99 100) pieces32 = true := by
   decide
 
 theorem thm_cert_3_3 :
-    checkRegimeCert 33 3 3 80 (qNorm 1079 5000) (qNorm 9 5) (qNorm 5 2) (qNorm 7 120) (qNorm 97 100) pieces33 = true := by
+    checkRegimeCert 33 3 3 80 true (qNorm 1079 5000) (qNorm 9 5) (qNorm 5 2) (qNorm 7 120) (qNorm 97 100) pieces33 = true := by
+  decide
+
+theorem thm_cert_3_4p :
+    checkRegimeCert 34 3 4 80 false (qNorm 1079 5000) (qNorm 9 5) (qNorm 5 2) (qNorm 7 120) (qNorm 97 100) pieces34 = true := by
   decide
 
 theorem thm_cert_4_2 :
-    checkRegimeCert 42 4 2 60 (qNorm 2499 10000) (qNorm 71 25) (qNorm 11 5) (qNorm 89 2560) (qNorm 93 100) pieces42 = true := by
+    checkRegimeCert 42 4 2 60 true (qNorm 2499 10000) (qNorm 71 25) (qNorm 11 5) (qNorm 89 2560) (qNorm 93 100) pieces42 = true := by
   decide
 
 theorem thm_cert_4_3 :
-    checkRegimeCert 43 4 3 60 (qNorm 2499 10000) (qNorm 71 25) (qOfNat 2) (qNorm 31 800) (qNorm 91 100) pieces43 = true := by
+    checkRegimeCert 43 4 3 60 true (qNorm 2499 10000) (qNorm 71 25) (qOfNat 2) (qNorm 31 800) (qNorm 91 100) pieces43 = true := by
+  decide
+
+theorem thm_cert_4_4p :
+    checkRegimeCert 44 4 4 60 false (qNorm 2499 10000) (qNorm 71 25) (qOfNat 2) (qNorm 31 800) (qNorm 91 100) pieces44 = true := by
   decide
 
 theorem thm_cert_5_3 :
-    checkRegimeCert 53 5 3 120 (qNorm 667 2000) (qNorm 19 5) (qNorm 3 2) (qNorm 3971 100000) (qNorm 95 100) pieces53 = true := by
+    checkRegimeCert 53 5 3 120 true (qNorm 3347 10000) (qNorm 19 5) (qNorm 3 2) (qNorm 382 10000) (qNorm 95 100) pieces53 = true := by
+  decide
+
+theorem thm_cert_5_4p :
+    checkRegimeCert 54 5 4 120 false (qNorm 3347 10000) (qNorm 19 5) (qNorm 3 2) (qNorm 3971 100000) (qNorm 95 100) pieces54 = true := by
   decide
 
 /-! ### 5. Complete F_5 All-Dimension Exactness & Universal Corollaries Over All q -/
 
 def checkUniversalCorollaries : Bool :=
-  let c5ExactOk := qLt (qNorm 4 5 - qNorm 3971 100000) (qNorm 7603 10000)
+  let c5ExactOk := qLt (qNorm 4 5 - qNorm 382 10000) (qNorm 11904 15625) &&
+    qLt (qNorm 4 5 - qNorm 3971 100000) (qNorm 7603 10000)
   let c5d3Drop := qOfNat 25 * (qNorm 4 5 - qNorm 11904 15625)
   let c7d2Drop := qOfNat 49 * (qNorm 6 7 - qNorm 6 7 * qNorm 48 49)
   let c7d3Drop := qOfNat 49 * (qNorm 6 7 - qNorm 6 7 * qNorm 48 49 * qNorm 342 343)

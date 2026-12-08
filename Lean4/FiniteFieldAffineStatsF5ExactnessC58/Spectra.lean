@@ -359,7 +359,19 @@ def checkC58AnalyticCuts : Bool :=
     qLe (qNorm 120 340) (qNorm 140 340) &&
     qLe (qNorm 109 340) (qNorm 116 340) &&
     qLe (qNorm 378 1364) (qNorm 116 340)
-  s55 && star55Ok && s54 && k8_5_ok && h55_9Ok && sv5678 && s45 && sv4_r5k8 && s46 && sv4_r6k9 && sv4_hi && liftOk
+  -- F_5 free k=10 across all r>=2 (<= 370/780 = 37/78): AG(2..7,5) + r>=8 SV inductive decay
+  let s56 := [2, 3, 4, 5, 6].all fun w => countWeightSurv 5 6 w ≤ 832
+  let k10_5_ok :=
+    s56 &&
+    qLe (qNorm 13 30) (qNorm 37 78) &&
+    qLe (qNorm 72 155) (qNorm 37 78) &&
+    (10 * 37 == 370) &&
+    qLe (qNorm 1760 3905) (qNorm 37 78) &&
+    (1024 + 9 * 832 == 8512) &&
+    qLe (qNorm 8512 19530) (qNorm 37 78) &&
+    qLe (qNorm (10 * 4 ^ 6) 97655) (qNorm 37 78) &&
+    qLe (qNorm (2 * 4 ^ 8) (5 ^ 8 - 1)) (qNorm 37 78)
+  s55 && star55Ok && s54 && k8_5_ok && h55_9Ok && sv5678 && s45 && sv4_r5k8 && s46 && sv4_r6k9 && sv4_hi && liftOk && k10_5_ok
 
 theorem thm_c58_analytic_cuts : checkC58AnalyticCuts = true := by decide
 
