@@ -43,12 +43,12 @@ def main() -> None:
     ceil_vals = [Fraction(2, 3), Fraction(2, 3), Fraction(3, 4), Fraction(3, 4), Fraction(4, 5)]
     drop_c56 = [Fraction(3, 7 * 9), Fraction(11, 40 * 9), Fraction(13, 48 * 16), Fraction(9, 26 * 16), Fraction(31, 40 * 25)]
     drop_c57 = [Fraction(7, 16 * 9), Fraction(13, 32 * 9), Fraction(11, 36 * 16), Fraction(11, 28 * 16), Fraction(13, 14 * 25)]
-    drop_c58 = [Fraction(39, 800), Fraction(113, 2500), Fraction(13, 640), Fraction(7, 256), Fraction(43, 1000)]
+    drop_c58 = [Fraction(11, 160), Fraction(7, 120), Fraction(89, 2560), Fraction(31, 800), Fraction(3971, 100000)]
 
     closed_56 = [float(100 * dc / (cl - c0)) for dc, cl, c0 in zip(drop_c56, ceil_vals, c0_vals)]
     closed_57 = [float(100 * dc / (cl - c0)) for dc, cl, c0 in zip(drop_c57, ceil_vals, c0_vals)]
     closed_58_raw = [float(100 * dc / (cl - c0)) for dc, cl, c0 in zip(drop_c58, ceil_vals, c0_vals)]
-    # Cap (5, d>=3) at 100% since non-full-line bound 0.7570 < 0.7603 < c_5(inf,0) resolves exactness
+    # Cap (5, d>=3) at 100% since non-full-line bound 0.76029 < 0.7603 < c_5(inf,0) resolves exactness
     closed_58_plot = [min(100.0, v) for v in closed_58_raw]
 
     y = np.arange(len(labels))
@@ -67,10 +67,10 @@ def main() -> None:
 
     ax.set_yticks(y)
     ax.set_yticklabels(labels)
-    ax.set_xlim(0, 129)
+    ax.set_xlim(0, 144)
     ax.set_xlabel(r"Gap Closed Toward $c_q(d_0, 0)$ (%)")
     ax.set_title(r"(a) Gap Closure & Exact $\mathbb{F}_5$ Resolution")
-    ax.legend(loc="lower right", frameon=True, framealpha=0.94, edgecolor="#cccccc")
+    ax.legend(loc="center right", bbox_to_anchor=(0.99, 0.50), frameon=True, framealpha=0.95, edgecolor="#cccccc")
     ax.grid(axis="x", linestyle=":", alpha=0.45)
 
     # ------------------------------------------------------------------
@@ -89,27 +89,27 @@ def main() -> None:
             p *= Fraction(q**j - 1, q**j)
         return float(q * q * (Fraction(q - 1, q) - p))
 
-    q2_d2 = [float(Fraction(351, 800)), float(Fraction(13, 40)), exact_q2_drop(5, 2), exact_q2_drop(7, 2), exact_q2_drop(8, 2), exact_q2_drop(9, 2)]
-    q2_d3 = [float(Fraction(1017, 2500)), float(Fraction(7, 16)), float(25 * (Fraction(4, 5) - c5_3)), exact_q2_drop(7, 3), exact_q2_drop(8, 3), exact_q2_drop(9, 3)]
+    q2_d2 = [float(Fraction(99, 160)), float(Fraction(89, 160)), exact_q2_drop(5, 2), exact_q2_drop(7, 2), exact_q2_drop(8, 2), exact_q2_drop(9, 2)]
+    q2_d3 = [float(Fraction(21, 40)), float(Fraction(31, 50)), float(25 * (Fraction(4, 5) - c5_3)), exact_q2_drop(7, 3), exact_q2_drop(8, 3), exact_q2_drop(9, 3)]
 
     w = 0.34
     ax.bar(x_pos - w / 2, q2_d2, width=w, color="#d97724", edgecolor="#7c3d0a", linewidth=0.7, label=r"$d = 2$ (Cycle 58)")
     ax.bar(x_pos + w / 2, q2_d3, width=w, color="#198276", edgecolor="#0c463f", linewidth=0.7, label=r"$d \geq 3$ (Cycle 58 / Exact)")
 
-    # Show the F_5 d>=3 non-full-line stability barrier 43/40 = 1.075 above exact c_5(3,0) gap
-    ax.plot(x_pos[2] + w / 2, 43 / 40, marker="^", markersize=5.5, color="#8a1c14", linestyle="none",
-            label=r"$\mathbb{F}_5$ non-line cut: $43/40 = 1.075$")
+    # Show the F_5 d>=3 non-full-line stability barrier 3971/4000 = 0.99275 above exact c_5(3,0) gap
+    ax.plot(x_pos[2] + w / 2, 3971 / 4000, marker="^", markersize=5.5, color="#8a1c14", linestyle="none",
+            label=r"$\mathbb{F}_5$ non-line cut: $0.99275$")
 
-    ax.axhline(13 / 40, color="#b84a14", linestyle="--", linewidth=1.2, label=r"Univ. $d \geq 2$: $13/40 = 0.325$")
-    ax.axhline(13 / 32, color="#0c5e54", linestyle="-.", linewidth=1.2, label=r"Univ. $d \geq 3$: $13/32 \approx 0.406$")
-    ax.axhline(7 / 16, color="#254c8f", linestyle=":", linewidth=1.25, label=r"Univ. $q \geq 4, d \geq 3$: $7/16 = 0.4375$")
+    ax.axhline(21 / 40, color="#b84a14", linestyle="--", linewidth=1.2, label=r"Univ. $q \geq 3, d \geq 2$: $21/40 = 0.525$")
+    ax.axhline(89 / 160, color="#0c5e54", linestyle="-.", linewidth=1.2, label=r"Univ. $q \geq 4, d \geq 2$: $89/160 \approx 0.556$")
+    ax.axhline(31 / 50, color="#254c8f", linestyle=":", linewidth=1.25, label=r"Univ. $q \geq 4, d \geq 3$: $31/50 = 0.620$")
     ax.axhline(11 / 36, color="#888888", linestyle=(0, (2, 2)), linewidth=0.95, label=r"C57 Univ. $d \geq 2$: $11/36 \approx 0.306$")
 
     lbl_box = dict(facecolor="white", alpha=0.80, edgecolor="none", pad=0.4)
     for i, (v2, v3) in enumerate(zip(q2_d2, q2_d3)):
         ax.text(x_pos[i] - w / 2, v2 + 0.022, f"{v2:.3f}", ha="center", va="bottom", fontsize=6.3, rotation=90, bbox=lbl_box)
         if i == 2:
-            ax.text(x_pos[i] + w / 2, 1.11, f"{v3:.3f} (exact)", ha="center", va="bottom", fontsize=6.2, rotation=90, bbox=lbl_box)
+            ax.text(x_pos[i] + w / 2, 1.03, f"{v3:.3f} (exact)", ha="center", va="bottom", fontsize=6.2, rotation=90, bbox=lbl_box)
         else:
             ax.text(x_pos[i] + w / 2, v3 + 0.022, f"{v3:.3f}", ha="center", va="bottom", fontsize=6.3, rotation=90, bbox=lbl_box)
 

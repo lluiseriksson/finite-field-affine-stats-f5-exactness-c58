@@ -114,6 +114,74 @@ theorem s3_triad_indicator_ineq_int (X1 X2 X3 T P : Int)
   rcases h1 with h1v | h1v <;> rcases h2 with h2v | h2v <;> rcases h3 with h3v | h3v <;>
     (subst h1v; subst h2v; subst h3v; simp at *; try split at hP <;> split <;> omega)
 
+/-- Exact collinear pairwise-independent triple expectation bound over `Int`:
+    for `X1, X2, X3 in {0, 1}`, both `X1*X2*X3 <= X2*X3` and `(1-X1)(1-X2)(1-X3) >= 0` hold. -/
+theorem s3_triad_collinear_pairwise_ineq_int (X1 X2 X3 : Int)
+    (h1 : X1 = 0 ∨ X1 = 1) (h2 : X2 = 0 ∨ X2 = 1) (h3 : X3 = 0 ∨ X3 = 1) :
+    X1 * X2 * X3 ≤ X2 * X3 ∧
+    X1 * X2 * X3 ≤ 1 - X1 - X2 - X3 + (X1 * X2 + X1 * X3 + X2 * X3) := by
+  rcases h1 with h1v | h1v <;> rcases h2 with h2v | h2v <;> rcases h3 with h3v | h3v <;>
+    (subst h1v; subst h2v; subst h3v; simp)
+
+/-- 1D coordinate-convex quadratic extremum on `[lo, hi]` over `Int`:
+    if `0 <= a` and `lo <= x <= hi`, `(hi - lo) * P(x) <= (hi - x) * P(lo) + (x - lo) * P(hi)`,
+    so any coordinate-convex quadratic achieves its box maximum at an endpoint (`8` box corners). -/
+theorem quad_1d_convex_max_int (a b c x lo hi : Int)
+    (ha : 0 ≤ a) (hx1 : lo ≤ x) (hx2 : x ≤ hi) :
+    (hi - lo) * (a * x * x + b * x + c) ≤
+      (hi - x) * (a * lo * lo + b * lo + c) + (x - lo) * (a * hi * hi + b * hi + c) := by
+  have hsq : ∀ u v : Int, u * u - v * v = (u - v) * (u + v) := by
+    intro u v
+    simp only [Int.sub_mul, Int.mul_add]
+    have hcomm : u * v = v * u := Int.mul_comm u v
+    omega
+  have hc : (hi - x) * c + (x - lo) * c - (hi - lo) * c = 0 := by
+    rw [← Int.add_mul]
+    have hsum : (hi - x) + (x - lo) = hi - lo := by omega
+    rw [hsum]; exact Int.sub_self ((hi - lo) * c)
+  have hb : (hi - x) * (b * lo) + (x - lo) * (b * hi) - (hi - lo) * (b * x) = 0 := by
+    have t1 : (hi - x) * (b * lo) = (hi - x) * lo * b := by ac_rfl
+    have t2 : (x - lo) * (b * hi) = (x - lo) * hi * b := by ac_rfl
+    have t3 : (hi - lo) * (b * x) = (hi - lo) * x * b := by ac_rfl
+    rw [t1, t2, t3, ← Int.add_mul, ← Int.sub_mul]
+    have z : (hi - x) * lo + (x - lo) * hi - (hi - lo) * x = 0 := by
+      simp only [Int.sub_mul]
+      have p1 : hi * lo = lo * hi := Int.mul_comm hi lo
+      have p2 : x * lo = lo * x := Int.mul_comm x lo
+      have p3 : x * hi = hi * x := Int.mul_comm x hi
+      omega
+    rw [z, Int.zero_mul]
+  have haId :
+      (hi - x) * (a * lo * lo) + (x - lo) * (a * hi * hi) - (hi - lo) * (a * x * x) =
+        a * ((hi - x) * (x - lo) * (hi - lo)) := by
+    have m1 : (hi - x) * (a * lo * lo) = a * ((hi - x) * (lo * lo)) := by ac_rfl
+    have m2 : (x - lo) * (a * hi * hi) = a * ((x - lo) * (hi * hi)) := by ac_rfl
+    have m3 : (hi - lo) * (a * x * x) = a * ((hi - lo) * (x * x)) := by ac_rfl
+    rw [m1, m2, m3, ← Int.mul_add, ← Int.mul_sub]
+    congr 1
+    have hde : (hi - x) * (lo * lo) + (x - lo) * (hi * hi) - (hi - lo) * (x * x) =
+        (x - lo) * (hi * hi - x * x) - (hi - x) * (x * x - lo * lo) := by
+      simp only [Int.mul_sub, Int.sub_mul]
+      omega
+    rw [hde, hsq hi x, hsq x lo]
+    have k1 : (x - lo) * ((hi - x) * (hi + x)) = (hi - x) * (x - lo) * (hi + x) := by ac_rfl
+    have k2 : (hi - x) * ((x - lo) * (x + lo)) = (hi - x) * (x - lo) * (x + lo) := by ac_rfl
+    rw [k1, k2, ← Int.mul_sub]
+    congr 1
+    omega
+  have hdiff :
+      ((hi - x) * (a * lo * lo + b * lo + c) + (x - lo) * (a * hi * hi + b * hi + c)) -
+        (hi - lo) * (a * x * x + b * x + c) =
+      a * ((hi - x) * (x - lo) * (hi - lo)) := by
+    simp only [Int.mul_add]
+    omega
+  have hnn1 : 0 ≤ hi - lo := by omega
+  have hnn2 : 0 ≤ hi - x := by omega
+  have hnn3 : 0 ≤ x - lo := by omega
+  have hprod : 0 ≤ a * ((hi - x) * (x - lo) * (hi - lo)) :=
+    Int.mul_nonneg ha (Int.mul_nonneg (Int.mul_nonneg hnn2 hnn3) hnn1)
+  omega
+
 /-! ### 3. Root / SoS / Adaptive Box Checkers (Fuel-Bounded, Zero `let rec` Issues) -/
 
 def steppedSumSq (R U : Q) : Q :=
@@ -243,30 +311,63 @@ def f5TriadBox (fuel : Nat) (rm sig cLb : Q)
           if !qLt v1Nc cLb then false
           else if !isCol then true
           else
-            let v1Col := rSub (rSub (rDiv MB (qOfNat 5)) (rMul pp5 (rSub (rScaleInt s123 2) (rScaleInt p123 3)))) (rMul pp5 z2Lb)
+            -- Monotonic corner bounds for LA, LB (both affine in each coord, hence minimized on box corners):
+            -- Note 2*x1*x2 + 2*x1*x3 - x2*x3 decreases in x2? No: check 8 corners directly with precomputed 12 pairs!
+            let p1A2A := rMul r1A r2A
+            let p1A2B := rMul r1A r2B
+            let p1B2A := rMul r1B r2A
+            let p1B2B := rMul r1B r2B
+            let p1A3A := rMul r1A r3A
+            let p1A3B := rMul r1A r3B
+            let p1B3A := rMul r1B r3A
+            let p1B3B := rMul r1B r3B
+            let p2A3A := rMul r2A r3A
+            let p2A3B := rMul r2A r3B
+            let p2B3A := rMul r2B r3A
+            let p2B3B := rMul r2B r3B
+            let la000 := rSub (rScaleInt (rAdd p1A2A p1A3A) 2) p2A3A
+            let la001 := rSub (rScaleInt (rAdd p1A2A p1A3B) 2) p2A3B
+            let la010 := rSub (rScaleInt (rAdd p1A2B p1A3A) 2) p2B3A
+            let la011 := rSub (rScaleInt (rAdd p1A2B p1A3B) 2) p2B3B
+            let la100 := rSub (rScaleInt (rAdd p1B2A p1B3A) 2) p2A3A
+            let la101 := rSub (rScaleInt (rAdd p1B2A p1B3B) 2) p2A3B
+            let la110 := rSub (rScaleInt (rAdd p1B2B p1B3A) 2) p2B3A
+            let la111 := rSub (rScaleInt (rAdd p1B2B p1B3B) 2) p2B3B
+            let laMin := qMin (qMin (qMin la000 la001) (qMin la010 la011)) (qMin (qMin la100 la101) (qMin la110 la111))
+            let s1A := rSub r1A qOne
+            let s1B := rSub r1B qOne
+            let s00 := rAdd s1A r2A
+            let s01 := rAdd s1A r2B
+            let s10 := rAdd s1B r2A
+            let s11 := rAdd s1B r2B
+            let lb000 := rSub (rScaleInt (rAdd s00 r3A) 3) (rAdd (rAdd p1A2A p1A3A) p2A3A)
+            let lb001 := rSub (rScaleInt (rAdd s00 r3B) 3) (rAdd (rAdd p1A2A p1A3B) p2A3B)
+            let lb010 := rSub (rScaleInt (rAdd s01 r3A) 3) (rAdd (rAdd p1A2B p1A3A) p2B3A)
+            let lb011 := rSub (rScaleInt (rAdd s01 r3B) 3) (rAdd (rAdd p1A2B p1A3B) p2B3B)
+            let lb100 := rSub (rScaleInt (rAdd s10 r3A) 3) (rAdd (rAdd p1B2A p1B3A) p2A3A)
+            let lb101 := rSub (rScaleInt (rAdd s10 r3B) 3) (rAdd (rAdd p1B2A p1B3B) p2A3B)
+            let lb110 := rSub (rScaleInt (rAdd s11 r3A) 3) (rAdd (rAdd p1B2B p1B3A) p2B3A)
+            let lb111 := rSub (rScaleInt (rAdd s11 r3B) 3) (rAdd (rAdd p1B2B p1B3B) p2B3B)
+            let lbMin := qMin (qMin (qMin lb000 lb001) (qMin lb010 lb011)) (qMin (qMin lb100 lb101) (qMin lb110 lb111))
+            let twoS3PLb := rSnap (qMax laMin lbMin)
+            let v1Col := rSub (rSub (rDiv MB (qOfNat 5)) (rMul pp5 twoS3PLb)) (rMul pp5 z2Lb)
             if qLt v1Col cLb then true
             else if !qLt qZero z2Lb then false
             else
-              let r1c := rMid r1A r1B
-              let r2c := rMid r2A r2B
-              let r3c := rMid r3A r3B
-              let h1 := rDiv (rSub r1B r1A) (qOfNat 2)
-              let h2 := rDiv (rSub r2B r2A) (qOfNat 2)
-              let h3 := rDiv (rSub r3B r3A) (qOfNat 2)
               let r4Eq3 := qLe (rAdd (rAdd r1B r2B) (rScaleInt r3B 2)) MA
               let c3 := if r4Eq3 then qOfNat 2 else qOne
-              let f1Lo := rSnap (rAdd (rSub (rScaleInt r1A 2) (rScaleInt (rAdd r2B r3B) 2)) (rScaleInt (rMul r2A r3A) 3))
-              let f1Hi := rSnap (rAdd (rSub (rScaleInt r1B 2) (rScaleInt (rAdd r2A r3A) 2)) (rScaleInt (rMul r2B r3B) 3))
-              let f2Lo := rSnap (rAdd (rSub (rScaleInt r2A 2) (rScaleInt (rAdd r1c r3B) 2)) (rScaleInt (rMul r1c r3A) 3))
-              let f2Hi := rSnap (rAdd (rSub (rScaleInt r2B 2) (rScaleInt (rAdd r1c r3A) 2)) (rScaleInt (rMul r1c r3B) 3))
-              let f3Lo := rSnap (rAdd (rSub (rMul (rScaleInt c3 2) r3A) (rScaleInt (rAdd r1c r2c) 2)) (rScaleInt (rMul r1c r2c) 3))
-              let f3Hi := rSnap (rAdd (rSub (rMul (rScaleInt c3 2) r3B) (rScaleInt (rAdd r1c r2c) 2)) (rScaleInt (rMul r1c r2c) 3))
-              let gColC := rSnap (rAdd (rSub (rAdd (rAdd (rSq r1c) (rSq r2c)) (rMul c3 (rSq r3c)))
-                (rScaleInt (rAdd (rAdd (rMul r1c r2c) (rMul r1c r3c)) (rMul r2c r3c)) 2))
-                (rScaleInt (rMul (rMul r1c r2c) r3c) 3))
-              let gColUb := rSnap (rAdd (rAdd (rAdd gColC (rMul h1 (rMax (rAbs f1Lo) (rAbs f1Hi))))
-                (rMul h2 (rMax (rAbs f2Lo) (rAbs f2Hi))))
-                (rMul h3 (rMax (rAbs f3Lo) (rAbs f3Hi))))
+              let q1A := rSq r1A; let q1B := rSq r1B
+              let q2A := rSq r2A; let q2B := rSq r2B
+              let q3A := rMul c3 (rSq r3A); let q3B := rMul c3 (rSq r3B)
+              let ss000 := rAdd (rAdd q1A q2A) q3A; let ss001 := rAdd (rAdd q1A q2A) q3B
+              let ss010 := rAdd (rAdd q1A q2B) q3A; let ss011 := rAdd (rAdd q1A q2B) q3B
+              let ss100 := rAdd (rAdd q1B q2A) q3A; let ss101 := rAdd (rAdd q1B q2A) q3B
+              let ss110 := rAdd (rAdd q1B q2B) q3A; let ss111 := rAdd (rAdd q1B q2B) q3B
+              let gaMax := qMax (qMax (qMax (rSub ss000 la000) (rSub ss001 la001)) (qMax (rSub ss010 la010) (rSub ss011 la011)))
+                                (qMax (qMax (rSub ss100 la100) (rSub ss101 la101)) (qMax (rSub ss110 la110) (rSub ss111 la111)))
+              let gbMax := qMax (qMax (qMax (rSub ss000 lb000) (rSub ss001 lb001)) (qMax (rSub ss010 lb010) (rSub ss011 lb011)))
+                                (qMax (qMax (rSub ss100 lb100) (rSub ss101 lb101)) (qMax (rSub ss110 lb110) (rSub ss111 lb111)))
+              let gColUb := rSnap (qMin gaMax gbMax)
               let extraR4 := if r4Eq3 then qZero else rSq r4Ub
               let v2Col := rAdd (rSub (rDiv MB (qOfNat 5)) (rMul (rMul pp5 sig) (rSq MB))) (rMul pp5 (rSnap (rAdd extraR4 gColUb)))
               qLt v2Col cLb

@@ -4,6 +4,11 @@ import FiniteFieldAffineStatsF5ExactnessC58.MainTheorems
 #print axioms C58.cubic_tail_monotone_universal_int
 #print axioms C58.basin_indicator_quadratic_ineq_int
 #print axioms C58.s3_triad_indicator_ineq_int
+#print axioms C58.s3_triad_collinear_pairwise_ineq_int
+#print axioms C58.quad_1d_convex_max_int
+#print axioms C58.jbs_second_moment_t_cut_int
+#print axioms C58.jbs_cauchy_schwarz_identity_int
+#print axioms C58.psi_theta_pointwise_int
 #print axioms C58.simplex_vertex_hit_bound
 #print axioms C58.thm_euler_lower_bounds
 #print axioms C58.theorem_1_quotient_l1_stability

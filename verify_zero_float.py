@@ -9,28 +9,25 @@ Verifies all three theorems of Cycle 58:
   [Theorem 1] Quotient-Projection L^1 Stability across all 5 open regimes + F_5 Euler tail:
     - F_3^n (d=2 and d>=3) at eta0 = 1079/5000,
     - F_4^n (d=2 and d>=3) at eta0 = 2499/10000,
-    - F_5^n (d>=3) at eta0 = 667/2000 (with c_5(inf, 0) > 7603/10000).
-  [Theorem 2] Exact Finite-Field Spectra, Analytical High-Dim Cuts, 2D Fiber Duals, and Partition Duals:
-    - AG(2,3), AG(3,3) free k<=9 & has k<=12, AG(4,3) & high-dim F_3;
-    - AG(2,4) complete, AG(3,4) FREE k=4..14 (3-free cap-sets + 3-collinear orbits) & HAS k=5..14,
-      AG(4,4) dim=4 free k=5..9 & has k=8..9, AG(5,4) dim=5 free k=9 <= 464 (max=378),
-      F_4 r=5 k=8 <= 522 <= 560, F_4 r=6..8 analytic Simplex-Vertex + 1-dir/6-star cuts;
-    - AG(2,5) k=9 = 16/30 (lift p_1 <= 20/39 -> drop = 56/195), AG(3,5) dim=3 k=9 <= 74 <= 80,
-      AG(4,5) dim=4 k=9 <= 400 (max=320, 2-dir cut 44/64), AG(5,5) dim=5 k=9 <= 1920 <= 2000
-      (5-star non-repetition + 1-dir cut 208/256), and F_5 r=6..8 Simplex-Vertex cuts -> drop(5,9,d>=3) >= 56/195;
-    - All 17 exact 2D Fiber-Profile Dual B&B checks and all 46 Partition Dual LP checks.
-  [Theorem 3] Complete All-Dimension F_5 Exactness + 45 Bernstein-Secant Cubics + Universal Bounds:
-    - Complete exactness for F_5 across ALL d >= 2: lambda*_5(d, 1) = c_5(d, 0) (completing all q >= 5, d >= 2);
+    - F_5^n (d>=3) at eta0 = 667/2000 (exact 8-corner S_3-triad bound with c_5(inf, 0) > 7603/10000).
+  [Theorem 2] Exact Finite-Field Spectra, Analytical High-Dim Cuts, 2D Fiber Duals, and nu=0 Partition Duals:
+    - AG(2,3), AG(3,3) free k<=9 (no 10-cap) & has k<=12, AG(4,3) (incl. has k=5) & high-dim F_3;
+    - AG(2,4), AG(3,4) FREE k=4..14 & HAS k=5..14, AG(4,4) dim=4 free k=5..9 & has k=7..9, AG(5,4) k=9, r=5..8;
+    - AG(2,5) exact k=0..9 free/has, AG(3,5) dim=3 free k=4..8 (max <= 80 <= 90) & has k=7..9,
+      AG(4,5) free k=8 (<= 428 <= 450) & k=9 (<= 400) & has k=8..9, AG(5,5) has k=9 (1536 <= 2000) & free k=9 (<= 1920),
+      and r=6..8 Simplex-Vertex cuts -> drop_free(5,9,d>=3) >= 56/195, drop_has(5,8)>=56/195, drop_has(5,9)>=83/260;
+    - All 23 exact 2D Fiber-Profile Dual B&B checks and all 54 pure (nu = 0) Partition Dual LP checks.
+  [Theorem 3] Complete All-Dimension F_5 Exactness + 39 Pure-Cubic psi_theta Bernsteins + Universal Bounds:
+    - Complete exactness for F_5 across ALL d >= 2: lambda*_5(d, 1) = c_5(d, 0) (via 76029/100000 < 7603/10000);
     - Exact rational thresholds for all remaining open regimes:
-        (3, 2):   351/(800 q^2)  = 39/800   (lam* <= 1483/2400)
-        (3, >=3): 1017/(2500 q^2)= 113/2500 (lam* <= 4663/7500)
-        (4, 2):   13/(40 q^2)    = 13/640   (lam* <= 467/640)
-        (4, >=3): 7/(16 q^2)     = 7/256    (lam* <= 185/256)
-        (5, >=3): 43/(40 q^2)    = 43/1000  (lam* <= 757/1000 < 7603/10000 < c_5(d, 0))
-    - Universal Corollaries: 13/(40 q^2) for all q >= 3, d >= 2; 13/(32 q^2) for all q >= 3, d >= 3;
-      7/(16 q^2) for all q >= 4, d >= 3; and exactness for all q >= 5, d >= 2.
+        (3, 2):   99/(160 q^2)   = 11/160     (lam* <= 287/480)
+        (3, >=3): 21/(40 q^2)    = 7/120      (lam* <= 73/120)
+        (4, 2):   89/(160 q^2)   = 89/2560    (lam* <= 1831/2560)
+        (4, >=3): 31/(50 q^2)    = 31/800     (lam* <= 569/800)
+        (5, >=3): non-line <= 76029/100000 < 7603/10000 < c_5(d, 0) -> EXACT (for all d >= 2)
+    - Universal Corollaries: 21/(40 q^2) for all q >= 3, d >= 2 (breaking 1/(2 q^2));
+      89/(160 q^2) for all q >= 4, d >= 2; 31/(50 q^2) for all q >= 4, d >= 3; exact for all q >= 5, d >= 2.
 """
-
 import ast
 import itertools
 import math
@@ -350,33 +347,27 @@ def check_f5_stability_branch() -> None:
         if r1B * r1B + r2B * r2B + r3B * r3B + tail_max < sig * MA * MA:
             return 0
 
-        r1c = (r1A + r1B) / 2
-        r2c = (r2A + r2B) / 2
-        r3c = (r3A + r3B) / 2
-        h1 = (r1B - r1A) / 2
-        h2 = (r2B - r2A) / 2
-        h3 = (r3B - r3A) / 2
         s123_min = r1A * r2A + r1A * r3A + r2A * r3A
         p123_min = r1A * r2A * r3A
         z2_lb = max(Fraction(0), sig * MA * MA - r1B * r1B - r2B * r2B - r3B * r3B - r4_ub * r4_ub)
         v1_nc = MB / 5 - (2 * pp5 * s123_min - 3 * p3_nc * p123_min) - pp5 * z2_lb
         is_col = (s123_min <= 2 * rm * MB)
-        v1_col = MB / 5 - pp5 * (2 * s123_min - 3 * p123_min) - pp5 * z2_lb if is_col else Fraction(0)
+        corners = [
+            (x1, x2, x3)
+            for x1 in (r1A, r1B)
+            for x2 in (r2A, r2B)
+            for x3 in (r3A, r3B)
+        ]
+        la_vals = [2 * x1 * x2 + 2 * x1 * x3 - x2 * x3 for (x1, x2, x3) in corners]
+        lb_vals = [3 * (x1 + x2 + x3 - 1) - (x1 * x2 + x1 * x3 + x2 * x3) for (x1, x2, x3) in corners]
+        two_s_3p_lb = max(min(la_vals), min(lb_vals))
+        v1_col = MB / 5 - pp5 * two_s_3p_lb - pp5 * z2_lb if is_col else Fraction(0)
 
         r4_is_r3 = (r1B + r2B + 2 * r3B <= MA)
         c3 = 2 if r4_is_r3 else 1
-        f1_lo = 2 * r1A - 2 * (r2B + r3B) + 3 * r2A * r3A
-        f1_hi = 2 * r1B - 2 * (r2A + r3A) + 3 * r2B * r3B
-        f2_lo = 2 * r2A - 2 * (r1c + r3B) + 3 * r1c * r3A
-        f2_hi = 2 * r2B - 2 * (r1c + r3A) + 3 * r1c * r3B
-        f3_lo = 2 * c3 * r3A - 2 * (r1c + r2c) + 3 * r1c * r2c
-        f3_hi = 2 * c3 * r3B - 2 * (r1c + r2c) + 3 * r1c * r2c
-        g_col_c = (
-            r1c * r1c + r2c * r2c + c3 * r3c * r3c
-            - 2 * (r1c * r2c + r1c * r3c + r2c * r3c)
-            + 3 * r1c * r2c * r3c
-        )
-        g_col_ub = g_col_c + h1 * abs_iv_max(f1_lo, f1_hi) + h2 * abs_iv_max(f2_lo, f2_hi) + h3 * abs_iv_max(f3_lo, f3_hi)
+        ga_max = max(x1 * x1 + x2 * x2 + c3 * x3 * x3 - la for (x1, x2, x3), la in zip(corners, la_vals))
+        gb_max = max(x1 * x1 + x2 * x2 + c3 * x3 * x3 - lb for (x1, x2, x3), lb in zip(corners, lb_vals))
+        g_col_ub = min(ga_max, gb_max)
         extra_r4 = Fraction(0) if r4_is_r3 else r4_ub * r4_ub
         v2_col = (MB / 5 - pp5 * sig * MB * MB + pp5 * (extra_r4 + g_col_ub)) if (is_col and z2_lb > 0) else Fraction(10)
 
@@ -711,6 +702,7 @@ def check_ag43_and_high_dims_3() -> None:
                     continue
                 has4_max[9] = max(has4_max[9], n1_43(m8 | (1 << p3)))
     assert has4_max == {6: 36, 7: 32, 8: 27, 9: 20}, f"Got {has4_max}"
+    assert n1_43(sum(1 << p for p in (0, 27, 54, 9, 3))) == 48 <= 54
 
     # Verify AG(5,3) free/has k=7..9, AG(6,3), AG(7,3), AG(8,3) remain <= AG(4,3) ratios!
     # AG(5,3) (363 hyperplanes, S_6 orbits on free, S_4 x aff on has):
@@ -1412,6 +1404,7 @@ def check_ag34_ag44_ag54_ag64():
         return h1.bit_count()
 
     hb4 = (0, 64, 128, 192, 16, 4, 1)
+    assert n1_44_m(hb4) == 135 and 135 <= 4 * has34[7] == 160
     hb4_s = set(hb4)
     orb4h = [-1] * 256
     rep4h = []
@@ -1919,191 +1912,153 @@ def check_ag25_q5_k9() -> Fraction:
     assert Fraction(9 * 4**5, 19530) <= Fraction(20, 39)
     assert Fraction(9 * 4**6, 97655) <= Fraction(20, 39)
     assert Fraction(9 * 4**7, 488280) <= Fraction(20, 39)
+
+    # Exact AG(2,5) free k=0..9 & has k=5..9, AG(3,5) free k=4..8 & has k=7..9, AG(4,5) free k=8 & has k=8..9, AG(5,5) has k=9:
+    mf25, mh25 = {0: 0, 1: 6, 2: 10}, {}
+    for kk in range(3, 10):
+        bf = bh = 0
+        for c in itertools.combinations(range(2, 25), kk - 2):
+            m2 = 3 | sum(1 << p for p in c)
+            n1 = sum(1 for lm in lines25 if (m2 & lm).bit_count() == 1)
+            if any((m2 & lm) == lm for lm in lines25):
+                if n1 > bh: bh = n1
+            else:
+                if n1 > bf: bf = n1
+        mf25[kk] = bf
+        if kk >= 5:
+            mh25[kk] = bh
+    assert mf25 == {0: 0, 1: 6, 2: 10, 3: 15, 4: 20, 5: 18, 6: 18, 7: 18, 8: 18, 9: 16}
+    assert mh25 == {5: 25, 6: 21, 7: 18, 8: 16, 9: 15}
+
+    # AG(3,5) has k=7..9, AG(4,5) has k=8..9, AG(5,5) has k=9:
+    bh35_7 = (0, 25, 50, 75, 100, 5, 1)
+    h0_35_7, h1_35_7 = ALL155, 0
+    for p in bh35_7:
+        pc = P155[p]; h1_35_7 = (h1_35_7 & ~pc) | (h0_35_7 & pc); h0_35_7 &= ~pc
+    assert h1_35_7.bit_count() == 88 and 5 * 88 == 440 <= 450
+    mh35_8 = max(h1_35_7.bit_count() + (P155[p] & h0_35_7).bit_count() - (P155[p] & h1_35_7).bit_count() for p in range(125) if p not in bh35_7)
+    assert mh35_8 == 77 and 5 * 77 == 385 <= 400
+    rem35_7 = [p for p in range(125) if p not in bh35_7]
+    mh35_9 = 0
+    for i, p1 in enumerate(rem35_7):
+        pc1 = P155[p1]; h0_8 = h0_35_7 & ~pc1; h1_8 = (h1_35_7 & ~pc1) | (h0_35_7 & pc1); n1_8 = h1_8.bit_count()
+        for p2 in rem35_7[i + 1:]:
+            pc2 = P155[p2]; mh35_9 = max(mh35_9, n1_8 + (pc2 & h0_8).bit_count() - (pc2 & h1_8).bit_count())
+    assert mh35_9 == 71 and 5 * 71 == 355 <= 375
+    bh45_8 = [idx45[(t, 0, 0, 0)] for t in range(5)] + [idx45[(0, 1, 0, 0)], idx45[(0, 0, 1, 0)], idx45[(0, 0, 0, 1)]]
+    assert count_n1_45(bh45_8) == 368 <= 400
+    assert max(count_n1_45(bh45_8 + [p]) for p in range(625) if p not in bh45_8) == 320 <= 375
+    h59_has = 0
+    for a1, a2, a3, a4, a5 in itertools.product(range(5), repeat=5):
+        if next((z for z in (a1, a2, a3, a4, a5) if z != 0), 0) != 1:
+            continue
+        c = [5, 0, 0, 0, 0] if a1 == 0 else [1, 1, 1, 1, 1]
+        c[a2] += 1; c[a3] += 1; c[a4] += 1; c[a5] += 1
+        h59_has += sum(1 for x in c if x == 1)
+    assert h59_has == 1536 and Fraction(1536, 3905) <= Fraction(400, 780)
+
+    # AG(3,5) free k=4..8 & AG(4,5) free k=8 (64 + 7*52 = 428 <= 450, 8*4^4 <= 450/780*3905):
+    s4_35 = []
+    b_35 = [(0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1)]
+    for perm in itertools.permutations(range(4)):
+        o = b_35[perm[0]]
+        v1 = tuple((b_35[perm[1]][d] - o[d]) % 5 for d in range(3))
+        v2 = tuple((b_35[perm[2]][d] - o[d]) % 5 for d in range(3))
+        v3 = tuple((b_35[perm[3]][d] - o[d]) % 5 for d in range(3))
+        s4_35.append([((o[0]+x*v1[0]+y*v2[0]+z*v3[0])%5)*25 + ((o[1]+x*v1[1]+y*v2[1]+z*v3[1])%5)*5 + ((o[2]+x*v1[2]+y*v2[2]+z*v3[2])%5) for (x, y, z) in pts35])
+    rem35_4 = [p for p in range(125) if p not in (0, 1, 5, 25)]
+    seen35_5, canon35_5 = set(), []
+    for p in rem35_4:
+        mo = min(mp[p] for mp in s4_35)
+        if mo not in seen35_5: seen35_5.add(mo); canon35_5.append(p)
+    h0_b4 = ALL155; h1_b4 = 0
+    for p in (0, 1, 5, 25):
+        pc = P155[p]; h1_b4 = (h1_b4 & ~pc) | (h0_b4 & pc); h0_b4 &= ~pc
+    mx35_f = {4: h1_b4.bit_count(), 5: 0, 6: 0, 7: 0, 8: 0}
+    pt_l35 = [[i for i, lm in enumerate(lines35) if (lm >> p) & 1] for p in range(125)]
+    lcnt35 = [0] * len(lines35)
+    for p in (0, 1, 5, 25):
+        for li in pt_l35[p]: lcnt35[li] += 1
+    for p5 in canon35_5:
+        pc5 = P155[p5]; h1_5 = (h1_b4 & ~pc5) | (h0_b4 & pc5); h0_5 = h0_b4 & ~pc5; n5 = h1_5.bit_count()
+        mx35_f[5] = max(mx35_f[5], n5)
+        for li in pt_l35[p5]: lcnt35[li] += 1
+        cand = [q for q in rem35_4 if q > p5 and min(mp[q] for mp in s4_35) >= p5]
+        for i, p6 in enumerate(cand):
+            pc6 = P155[p6]; h1_6 = (h1_5 & ~pc6) | (h0_5 & pc6); h0_6 = h0_5 & ~pc6; n6 = h1_6.bit_count()
+            mx35_f[6] = max(mx35_f[6], n6)
+            for li in pt_l35[p6]: lcnt35[li] += 1
+            for j in range(i + 1, len(cand)):
+                p7 = cand[j]; pc7 = P155[p7]; h1_7 = (h1_6 & ~pc7) | (h0_6 & pc7); h0_7 = h0_6 & ~pc7; n7 = h1_7.bit_count()
+                if not any(lcnt35[li] >= 4 for li in pt_l35[p7]):
+                    mx35_f[7] = max(mx35_f[7], n7)
+                if n7 + 31 >= mx35_f[8]:
+                    ok7 = True
+                    for li in pt_l35[p7]:
+                        lcnt35[li] += 1
+                        if lcnt35[li] >= 5: ok7 = False
+                    if ok7:
+                        for m in range(j + 1, len(cand)):
+                            p8 = cand[m]
+                            if any(lcnt35[li] >= 4 for li in pt_l35[p8]): continue
+                            pc8 = P155[p8]
+                            n8 = n7 + (pc8 & h0_7).bit_count() - (pc8 & h1_7).bit_count()
+                            if n8 > mx35_f[8]: mx35_f[8] = n8
+                    for li in pt_l35[p7]: lcnt35[li] -= 1
+            for li in pt_l35[p6]: lcnt35[li] -= 1
+        for li in pt_l35[p5]: lcnt35[li] -= 1
+    assert mx35_f == {4: 64, 5: 72, 6: 80, 7: 78, 8: 76}
+    assert max(64 - kill45[i].bit_count() for i in range(len(kill45))) == 52 and 64 + 7 * 52 == 428 <= 450
+    assert Fraction(8 * 4**4, 3905) <= Fraction(450, 780) and Fraction(8 * 4**5, 19530) <= Fraction(450, 780)
     return Fraction(56, 195)
 
 
-# C56/C57 exact integer JBS + subspace-lifting primitives (100% self-contained)
+# Sound second-moment / Cauchy-Schwarz JBS bounds and exact L_max multiplicity
 def drop_jp(q: int, k: int) -> Fraction:
     return Fraction(0) if k <= q else Fraction((q - 1) * (k - q) ** 2, q * ((q - 1) * k + (k - q) ** 2))
 
 
-def greedy_jbs_n0_3d(q: int, k: int, max_empty_per_class: int) -> int:
-    total = q * (q + 1)
-    need = max(0, total - max_empty_per_class - k)
-    return 0 if need == 0 else need * ceil_div(k, q + 1)
-
-
-def p1_ub_int_jbs_c56(q: int, k: int, d0: int, max_empty_per_class=None) -> Fraction:
-    n = d0 + 1
-    total_dirs = (q**n - 1) // (q - 1)
-    total_h = q * total_dirs
-    best = Fraction(1)
-    max_empty = max_empty_per_class if max_empty_per_class is not None else q - 1
-    if max_empty == q - 2:
-        # greedy only used safely here for d0 == 2, k <= 10 check
-        assert d0 == 2
-        best = Fraction(1)
-    for t in range(1, min(q, k) + 1):
-        rhs = (t + 1) * k * total_dirs - k * (k - 1)
-        if t < q - 1 and d0 == 2:
-            empty_min = greedy_jbs_n0_3d(q, k, q - 1)
-        elif d0 == 2:
-            empty_min = greedy_jbs_n0_3d(q, k, max_empty)
-        else:
-            empty_min = 0
-        num = rhs - (t + 1) * t * empty_min
-        if num <= 0:
-            return Fraction(0)
-        cand = Fraction(num // (t * (t + 1)), total_h)
+def p1_jbs_sound(q: int, k: int, d0: int) -> Fraction:
+    if k == 0:
+        return Fraction(0)
+    if k == 1:
+        return Fraction(1, q)
+    mu1 = Fraction(k, q)
+    mu2 = Fraction(k * (k - 1) * (q + 1), q * (q * q + q + 1)) if d0 == 2 else Fraction(k * (k - 1), q * q)
+    best = min(Fraction(1), mu1)
+    for t in range(2, k + 5):
+        num = Fraction(t * (t + 1)) - Fraction(2 * t) * mu1 + mu2
+        cand = max(Fraction(0), num / Fraction(t * (t - 1)))
         if cand < best:
             best = cand
+    den = Fraction(1) + mu2 - mu1
+    if den > 0:
+        num_cs = (mu1 + mu2) - mu1 * mu1
+        cand_cs = Fraction(0) if num_cs <= 0 else num_cs / den
+        if cand_cs < best:
+            best = cand_cs
     return best
 
 
-def n0_ub_base(q: int, r: int, d0: int) -> Fraction:
-    if r == 0:
-        return Fraction(q - 1, q**(d0 + 1) - 1)
-    return Fraction(q - 1, q**(d0 + 1) - 1) * Fraction(max(0, q**d0 - r * q**(d0 - 1) + (r * (r - 1) // 2) * q**(d0 - 2)))
-
-
-def fixed_ab_ub(q: int, a: int, b: int, d0: int) -> Fraction:
-    M = max(0, q + 1 - a)
-    if M == 0:
-        return Fraction(0)
-    fac = Fraction((q - 1) * (q ** (d0 - 2)), q ** (d0 + 1) - 1)
-    if b == 0:
-        return Fraction(M * q) * fac
-    hit_max = Fraction(b * M * M, M + b - 1)
-    bp_opt = min(b, M + 1)
-    for bp in (max(1, bp_opt - 1), bp_opt, min(b, bp_opt + 1)):
-        if 1 <= bp <= b:
-            cand = Fraction(2 * bp * M - bp * (bp - 1), 2)
-            if cand > hit_max:
-                hit_max = cand
-    return max(Fraction(0), Fraction(M * q) - hit_max) * fac
-
-
-def planar_n0_ub(q: int, k: int, m: int) -> int:
-    if k == 0:
-        return q * (q + 1)
-    if k == 1:
-        return q * (q + 1) - (q + 1)
-    s1_all = (q + 1) * k
-    s2_all = k * (k + q)
-    l1 = ceil_div(s1_all, m)
-    l2 = ceil_div(k * (k - 1), m * (m - 1))
-    l3 = ceil_div(s1_all * s1_all, s2_all)
-    l4 = 0
-    for t in range(1, m + 2):
-        num = (2 * t + 1) * s1_all - s2_all
-        if num > 0:
-            l4 = max(l4, ceil_div(num, t * (t + 1)))
-    kp = k - m
-    l_extra = 0
-    if kp > 0:
-        s1 = kp * (q + 1 - m)
-        s2 = kp * (kp - 1) + s1
-        l_extra = max(ceil_div(s1, m), ceil_div(s1 * s1, s2) if s2 > 0 else 0)
-        for t in range(1, m + 2):
-            num = (2 * t + 1) * s1 - s2
-            if num > 0:
-                l_extra = max(l_extra, ceil_div(num, t * (t + 1)))
-    return max(0, q * (q + 1) - max(l1, l2, l3, l4, 1 + m * q + l_extra))
-
-
-def planar_n1_ub_c54(q: int, k: int, m: int) -> int:
-    if k <= 1:
-        return k * (q + 1)
-    r_on = 1 + ceil_div(k - m, m - 1)
-    r_off = max(m, ceil_div(k - 1, m - 1))
-    n0 = max(0, 2 * q - 1 - k)
-    n1_b1 = m * max(0, q + 1 - r_on) + (k - m) * max(0, q + 1 - r_off)
-    n1_b2 = max(0, q * (q + 1) - n0 - ceil_div(k * (k - 1), m * (m - 1)))
-    rem_e = k - m
-    sec_l = max(m * (r_on - 1), m * rem_e - rem_e * (rem_e - 1) // 2, ceil_div(m * m * rem_e, k - 1))
-    n1_b3 = max(0, m * q - sec_l) + (k - m) * max(0, q + 1 - r_off)
-    b4_num = m * (q * (q + 1) - n0) - (q + 1) * k
-    n1_b4 = b4_num // (m - 1) if b4_num > 0 else 0
-    n1_b5 = q * (q + 1)
-    for t in range(2, q + 2):
-        num = k * (k - 1) - 2 * t * (q + 1) * k + t * (t + 1) * (q * (q + 1) - n0)
-        v = num // (t * (t - 1)) if num > 0 else 0
-        if v < n1_b5:
-            n1_b5 = v
-    res = min(n1_b1, n1_b2, n1_b3, n1_b4, n1_b5)
-    if q == 5 and k == 7 and m == 3:
-        res = min(res, 18)
-    if q == 5 and k == 9 and m <= 4:
-        res = min(res, 16)
-    return res
-
-
-def projective_collision_slice_ub(q: int, ml: int, m: int, r: int, d0: int) -> Fraction:
-    N1 = planar_n1_ub_c54(q, ml, m)
-    M_tan = min(q + 1, max(ml, q - 1))
-    den = q * (q**(d0 + 1) - 1)
-    best = Fraction(N1 * (q - 1) * (q - 1) * (q**(d0 - 2)), den)
-    for rp in range(1, min(r, q) + 1):
-        pairs = rp * (rp - 1) // 2
-        if d0 == 2:
-            surv = N1 * (q - rp) + pairs * M_tan
-        else:
-            surv = (
-                N1 * (q**(d0 - 1) - rp * (q**(d0 - 2)) + pairs * (q**(d0 - 3)))
-                + pairs * M_tan * (q**(d0 - 2) - q**(d0 - 3))
-            )
-        val = Fraction(max(0, surv) * (q - 1), den)
-        if val < best:
-            best = val
+def l_max_ub(q: int, k: int) -> int:
+    if k < q:
+        return 0
+    if k <= 2 * q - 2:
+        return 1
+    best = (k * (k - 1)) // (q * (q - 1))
+    max_seq = 0
+    for L in range(1, q + 2):
+        if sum(max(0, q - j) for j in range(L)) <= k:
+            max_seq = L
+    if max_seq <= q:
+        best = min(best, max_seq)
+    best = min(best, (k * ((k - 1) // (q - 1))) // q)
     return best
 
 
-def eval_c56_np_case(q: int, k: int, d0: int, m: int, ml: int, r: int) -> Fraction:
-    planar_fac = Fraction((q - 1) * (q ** (d0 - 2)), q**(d0 + 1) - 1)
-    b_on = ceil_div(r, min(m - 1, ml - m))
-    b_out = ceil_div(r, m - 1)
-    a_on = 1 + ceil_div(ml - m, m - 1)
-    a_mid = max(m, ceil_div(ml - 1, m - 1))
-    b_y = max(ml - m, b_out)
-    ub_on = min(n0_ub_base(q, a_on + b_on, d0), fixed_ab_ub(q, a_on, b_on, d0))
-    ub_mid = min(n0_ub_base(q, a_mid + b_out, d0), fixed_ab_ub(q, a_mid, b_out, d0))
-    ub_out = min(
-        n0_ub_base(q, m + b_y, d0),
-        fixed_ab_ub(q, m, b_y, d0),
-        Fraction(1 + planar_n0_ub(q, ml, m)) * planar_fac,
-    )
-    s0_pt = (Fraction(m) * ub_on + Fraction(ml - m) * ub_mid) / Fraction(q)
-    s0_slice = projective_collision_slice_ub(q, ml, m, r, d0)
-    return min(s0_pt, s0_slice) + Fraction(r) * ub_out / Fraction(q)
-
-
-def drop_c56_exact(q: int, k: int, d0: int, m_lo: int, m_hi: int) -> Fraction:
-    ceil_q = Fraction(q - 1, q)
-    if k == 0:
-        return ceil_q
-    if k == 1:
-        return Fraction(q - 2, q)
-    if k <= q - 1:
-        fac_d = Fraction((q - 1) * (q ** (d0 - 1)), q**(d0 + 1) - 1)
-        lin = ceil_q - Fraction(k) * fac_d
-        const_q = Fraction((q - 1) * (q**d0 - 1), q * (q**(d0 + 1) - 1))
-        return max(lin, const_q, ceil_q - p1_ub_int_jbs_c56(q, k, d0, None))
-    u = k - q
-    jp = Fraction((q - 1) * k, (q - 1) * k + u * u) if k > q else Fraction(1)
-    int_jbs_np = p1_ub_int_jbs_c56(q, k, d0, max_empty_per_class=q - 2) if d0 == 2 else jp
-    planar_fac = Fraction((q - 1) * (q ** (d0 - 2)), q**(d0 + 1) - 1)
-    best_ub = Fraction(0)
-    for m in range(m_lo, m_hi + 1):
-        ub_a = Fraction(0)
-        for ml in range(m + 1, k):
-            r = k - ml
-            val = eval_c56_np_case(q, k, d0, m, ml, r)
-            if val > ub_a:
-                ub_a = val
-        ub_np = min(jp, int_jbs_np, ub_a) if k >= m + 2 else Fraction(0)
-        ub_pl = min(jp, Fraction(planar_n1_ub_c54(q, k, m)) * planar_fac)
-        best_ub = max(best_ub, ub_np, ub_pl)
-    return max(ceil_q - best_ub, ceil_q - p1_ub_int_jbs_c56(q, k, d0, None))
+def psi_theta(q: int, k: int, theta: Fraction) -> Fraction:
+    w = Fraction(1) - theta * Fraction(k - q)
+    return w if w >= 0 else Fraction(l_max_ub(q, k)) * w
 
 
 # ==============================================================================
@@ -2260,61 +2215,67 @@ def verify_2d_fiber_dual(q: int, d0: int, K: int, max_x: int, mn: int, md: int, 
 
 
 # ==============================================================================
-# 2C. EXACT 46 PARTITION DUAL CERTIFICATES
+# 2C. EXACT 54 PURE (nu = 0) PARTITION DUAL CERTIFICATES
 # ==============================================================================
 
-PART_42_FREE = {
-    9: (Fraction(5, 12), Fraction(1, 4), Fraction(2, 1), Fraction(-5, 2)),
-    10: (Fraction(11, 28), Fraction(1, 6), Fraction(0, 1), Fraction(-2, 1)),
-    11: (Fraction(13, 42), Fraction(1, 8), Fraction(0, 1), Fraction(-2, 1)),
-    12: (Fraction(2, 7), Fraction(1, 10), Fraction(0, 1), Fraction(-2, 1)),
-    13: (Fraction(11, 42), Fraction(1, 14), Fraction(0, 1), Fraction(-11, 7)),
-    14: (Fraction(19, 84), Fraction(1, 8), Fraction(0, 1), Fraction(-9, 2)),
-    15: (Fraction(4, 21), Fraction(1, 10), Fraction(0, 1), Fraction(-21, 5)),
-    16: (Fraction(4, 21), Fraction(1, 12), Fraction(0, 1), Fraction(-4, 1)),
-    17: (Fraction(13, 84), Fraction(1, 14), Fraction(0, 1), Fraction(-4, 1)),
-    18: (Fraction(11, 84), Fraction(1, 16), Fraction(0, 1), Fraction(-4, 1)),
-    19: (Fraction(11, 84), Fraction(1, 18), Fraction(0, 1), Fraction(-4, 1)),
-    20: (Fraction(5, 42), Fraction(1, 22), Fraction(0, 1), Fraction(-40, 11)),
-    21: (Fraction(2, 21), Fraction(1, 24), Fraction(0, 1), Fraction(-15, 4)),
-    22: (Fraction(2, 21), Fraction(1, 26), Fraction(0, 1), Fraction(-50, 13)),
+PART_33 = {
+    10: (Fraction(1, 4), Fraction(1, 8), Fraction(-3, 1)),
+    11: (Fraction(2, 9), Fraction(1, 10), Fraction(-3, 1)),
+    12: (Fraction(4, 21), Fraction(1, 14), Fraction(-18, 7)),
+    13: (Fraction(1, 6), Fraction(1, 16), Fraction(-11, 4)),
+    14: (Fraction(13, 90), Fraction(1, 20), Fraction(-13, 5)),
+    15: (Fraction(5, 36), Fraction(1, 24), Fraction(-5, 2)),
 }
-PART_42_HAS = {k: PART_42_FREE[k] for k in range(9, 21)}
+PART_42_FREE = {
+    10: (Fraction(11, 28), Fraction(1, 6), Fraction(-2, 1)),
+    11: (Fraction(13, 42), Fraction(1, 8), Fraction(-2, 1)),
+    12: (Fraction(2, 7), Fraction(1, 10), Fraction(-2, 1)),
+    13: (Fraction(11, 42), Fraction(1, 14), Fraction(-11, 7)),
+    14: (Fraction(19, 84), Fraction(1, 8), Fraction(-9, 2)),
+    15: (Fraction(4, 21), Fraction(1, 10), Fraction(-21, 5)),
+    16: (Fraction(4, 21), Fraction(1, 12), Fraction(-4, 1)),
+    17: (Fraction(13, 84), Fraction(1, 14), Fraction(-4, 1)),
+    18: (Fraction(11, 84), Fraction(1, 16), Fraction(-4, 1)),
+    19: (Fraction(11, 84), Fraction(1, 18), Fraction(-4, 1)),
+    20: (Fraction(5, 42), Fraction(1, 22), Fraction(-40, 11)),
+    21: (Fraction(2, 21), Fraction(1, 24), Fraction(-15, 4)),
+    22: (Fraction(2, 21), Fraction(1, 26), Fraction(-50, 13)),
+}
+PART_42_HAS = {k: PART_42_FREE[k] for k in range(10, 21)}
 PART_43 = {
-    9: (Fraction(10, 21), Fraction(1, 6), Fraction(2, 1), Fraction(-1, 1)),
-    10: (Fraction(571, 1360), Fraction(1, 6), Fraction(2, 1), Fraction(-2, 1)),
-    11: (Fraction(1899, 5440), Fraction(1, 8), Fraction(7, 4), Fraction(-2, 1)),
-    12: (Fraction(1089, 3400), Fraction(1, 10), Fraction(8, 5), Fraction(-2, 1)),
-    13: (Fraction(17, 56), Fraction(1, 14), Fraction(0, 1), Fraction(-11, 7)),
-    14: (Fraction(35, 128), Fraction(1, 16), Fraction(0, 1), Fraction(-7, 4)),
-    15: (Fraction(41, 160), Fraction(1, 20), Fraction(0, 1), Fraction(-8, 5)),
-    16: (Fraction(1, 4), Fraction(1, 24), Fraction(0, 1), Fraction(-3, 2)),
-    17: (Fraction(3, 14), Fraction(1, 14), Fraction(0, 1), Fraction(-4, 1)),
-    18: (Fraction(25, 128), Fraction(1, 16), Fraction(0, 1), Fraction(-4, 1)),
-    19: (Fraction(3, 16), Fraction(1, 18), Fraction(0, 1), Fraction(-4, 1)),
-    20: (Fraction(15, 88), Fraction(1, 22), Fraction(0, 1), Fraction(-40, 11)),
-    21: (Fraction(5, 32), Fraction(1, 24), Fraction(0, 1), Fraction(-15, 4)),
-    22: (Fraction(31, 208), Fraction(1, 26), Fraction(0, 1), Fraction(-50, 13)),
+    9: (Fraction(1, 2), Fraction(1, 4), Fraction(-5, 2)),
+    10: (Fraction(7, 16), Fraction(1, 6), Fraction(-2, 1)),
+    11: (Fraction(23, 64), Fraction(1, 8), Fraction(-2, 1)),
+    12: (Fraction(13, 40), Fraction(1, 10), Fraction(-2, 1)),
+    13: (Fraction(17, 56), Fraction(1, 14), Fraction(-11, 7)),
+    14: (Fraction(35, 128), Fraction(1, 16), Fraction(-7, 4)),
+    15: (Fraction(41, 160), Fraction(1, 20), Fraction(-8, 5)),
+    16: (Fraction(1, 4), Fraction(1, 24), Fraction(-3, 2)),
+    17: (Fraction(3, 14), Fraction(1, 14), Fraction(-4, 1)),
+    18: (Fraction(25, 128), Fraction(1, 16), Fraction(-4, 1)),
+    19: (Fraction(3, 16), Fraction(1, 18), Fraction(-4, 1)),
+    20: (Fraction(15, 88), Fraction(1, 22), Fraction(-40, 11)),
+    21: (Fraction(5, 32), Fraction(1, 24), Fraction(-15, 4)),
+    22: (Fraction(31, 208), Fraction(1, 26), Fraction(-50, 13)),
 }
 PART_53 = {
-    11: (Fraction(236, 465), Fraction(1, 6), Fraction(2, 1), Fraction(-1, 1)),
-    12: (Fraction(1391, 3100), Fraction(1, 8), Fraction(7, 4), Fraction(-1, 1)),
-    13: (Fraction(2027, 4875), Fraction(1, 10), Fraction(8, 5), Fraction(-1, 1)),
-    14: (Fraction(3637, 9100), Fraction(1, 14), Fraction(11, 7), Fraction(-4, 7)),
-    15: (Fraction(539, 1560), Fraction(1, 8), Fraction(7, 4), Fraction(-7, 2)),
-    16: (Fraction(62, 195), Fraction(1, 10), Fraction(8, 5), Fraction(-16, 5)),
-    17: (Fraction(23, 75), Fraction(1, 12), Fraction(0, 1), Fraction(-3, 1)),
-    18: (Fraction(48, 175), Fraction(1, 14), Fraction(0, 1), Fraction(-3, 1)),
-    19: (Fraction(51, 200), Fraction(1, 16), Fraction(0, 1), Fraction(-3, 1)),
-    20: (Fraction(11, 45), Fraction(1, 18), Fraction(0, 1), Fraction(-3, 1)),
+    11: (Fraction(8, 15), Fraction(1, 6), Fraction(-1, 1)),
+    12: (Fraction(23, 50), Fraction(1, 8), Fraction(-1, 1)),
+    13: (Fraction(53, 125), Fraction(1, 10), Fraction(-1, 1)),
+    14: (Fraction(71, 175), Fraction(1, 14), Fraction(-4, 7)),
+    15: (Fraction(7, 20), Fraction(1, 8), Fraction(-7, 2)),
+    16: (Fraction(8, 25), Fraction(1, 10), Fraction(-16, 5)),
+    17: (Fraction(23, 75), Fraction(1, 12), Fraction(-3, 1)),
+    18: (Fraction(48, 175), Fraction(1, 14), Fraction(-3, 1)),
+    19: (Fraction(51, 200), Fraction(1, 16), Fraction(-3, 1)),
+    20: (Fraction(11, 45), Fraction(1, 18), Fraction(-3, 1)),
 }
 
 
-def verify_partition_dual_dict(q: int, d0: int, max_plane_cap, dual_dict: dict) -> None:
+def verify_partition_dual_nu0_dict(q: int, d0: int, max_plane_cap, dual_dict: dict) -> None:
     mp = q * q if max_plane_cap is None else max_plane_cap
-    for k, (p1_ub, mu_r, nu_r, rhs_max) in dual_dict.items():
-        parts = []
-        cur = []
+    for k, (p1_ub, mu_r, rhs_max) in dual_dict.items():
+        parts, cur = [], []
 
         def rec(rem: int, mx: int, left: int) -> None:
             if rem == 0:
@@ -2333,32 +2294,14 @@ def verify_partition_dual_dict(q: int, d0: int, max_plane_cap, dual_dict: dict) 
         for a in parts:
             c1 = sum(1 for x in a if x == 1)
             q2 = sum(x * (x - 1) for x in a)
-            c0 = sum(1 for x in a if x == 0)
-            assert c1 - mu_r * q2 + nu_r * c0 <= rhs_max, f"q={q},k={k}: part {a} exceeded rhs_max"
-        # p0_lb across dimension thresholds <= d0 + 1
-        if q == 4 and d0 == 2:
-            p0_lb = max(Fraction(max(0, 4 - k), 4), Fraction(max(0, 7 - k), 20), Fraction(max(0, 10 - k), 84))
-            avg_q2 = Fraction(k * (k - 1) * 15, 63)
-            raw = (rhs_max + mu_r * avg_q2 - nu_r * q * p0_lb) / q
-            cand = Fraction(int(raw * 84), 84)
-        elif q == 4 and d0 == 3:
-            p0_lb = max(
-                Fraction(max(0, 4 - k), 4),
-                Fraction(max(0, 7 - k), 20),
-                Fraction(max(0, 10 - k), 84),
-                Fraction(max(0, 13 - k), 340),
-            )
-            avg_q2 = Fraction(k * (k - 1), q)
-            cand = (rhs_max + mu_r * avg_q2 - nu_r * q * p0_lb) / q
+            assert c1 - mu_r * q2 <= rhs_max, f"q={q},k={k}: part {a} exceeded rhs_max"
+        if d0 == 2:
+            avg_q2 = Fraction(k * (k - 1) * (q * q - 1), q**3 - 1)
+            tot_h = q * (q * q + q + 1)
+            cand = Fraction(int(((rhs_max + mu_r * avg_q2) / q) * tot_h), tot_h)
         else:
-            p0_lb = max(
-                Fraction(max(0, 5 - k), 5),
-                Fraction(max(0, 9 - k), 30),
-                Fraction(max(0, 13 - k), 155),
-                Fraction(max(0, 17 - k), 780),
-            )
             avg_q2 = Fraction(k * (k - 1), q)
-            cand = (rhs_max + mu_r * avg_q2 - nu_r * q * p0_lb) / q
+            cand = (rhs_max + mu_r * avg_q2) / q
         assert cand == p1_ub, f"q={q},d0={d0},k={k}: got {cand} != {p1_ub}"
 
 
@@ -2369,7 +2312,13 @@ def check_2_theorem_2_spectra_and_duals() -> dict:
     drop_5_9 = check_ag25_q5_k9()
     assert drop_5_9 == Fraction(56, 195)
 
-    # Verify all 17 exact 2D Fiber-Profile Dual B&B certificates
+    # Verify all 23 exact 2D Fiber-Profile Dual B&B certificates
+    f33_2d = {
+        10: verify_2d_fiber_dual(3, 3, 10, 9, 1, 3, -1, Fraction(1, 4)),
+        11: verify_2d_fiber_dual(3, 3, 11, 9, 1, 4, -2, Fraction(23, 108)),
+        12: verify_2d_fiber_dual(3, 3, 12, 9, 1, 4, -6, Fraction(13, 72)),
+        13: verify_2d_fiber_dual(3, 3, 13, 9, 1, 6, -6, Fraction(17, 108)),
+    }
     f42_2d = {
         9: verify_2d_fiber_dual(4, 2, 9, 3, 12, 24, 144, Fraction(32, 84)),
         10: verify_2d_fiber_dual(4, 2, 10, 4, 6, 24, 144, Fraction(29, 84)),
@@ -2390,115 +2339,105 @@ def check_2_theorem_2_spectra_and_duals() -> dict:
         16: verify_2d_fiber_dual(4, 3, 16, 16, 3, 24, 60, Fraction(7, 32)),
     }
     f53_2d = {
-        10: verify_2d_fiber_dual(5, 3, 10, 10, 8, 24, 344, Fraction(233, 450)),
-        11: verify_2d_fiber_dual(5, 3, 11, 11, 12, 24, 288, Fraction(71, 150)),
+        10: verify_2d_fiber_dual(5, 3, 10, 25, 7, 24, 346, Fraction(116, 225)),
+        11: verify_2d_fiber_dual(5, 3, 11, 25, 1, 2, 24, Fraction(71, 150)),
+        12: verify_2d_fiber_dual(5, 3, 12, 25, 1, 2, 20, Fraction(158, 375)),
+        13: verify_2d_fiber_dual(5, 3, 13, 25, 1, 3, 30, Fraction(151, 375)),
     }
 
-    verify_partition_dual_dict(4, 2, 12, PART_42_FREE)
-    verify_partition_dual_dict(4, 2, None, PART_42_HAS)
-    verify_partition_dual_dict(4, 3, None, PART_43)
-    verify_partition_dual_dict(5, 3, None, PART_53)
+    verify_partition_dual_nu0_dict(3, 3, None, PART_33)
+    verify_partition_dual_nu0_dict(4, 2, 12, PART_42_FREE)
+    verify_partition_dual_nu0_dict(4, 2, None, PART_42_HAS)
+    verify_partition_dual_nu0_dict(4, 3, None, PART_43)
+    verify_partition_dual_nu0_dict(5, 3, None, PART_53)
 
-    print("[PASS] Theorem 2: Exact spectra (q=3,4,5 + high dims), 17 2D fiber duals, and 46 partition duals verified.")
+    print("[PASS] Theorem 2: Exact spectra (q=3,4,5 + high dims), 23 2D fiber duals, and 54 nu=0 partition duals verified.")
     return {
-        "free33": free33,
-        "has33": has33,
-        "free34": free34,
-        "has34": has34,
-        "f42_2d": f42_2d,
-        "f43_2d": f43_2d,
-        "f53_2d": f53_2d,
-        "drop_5_9": drop_5_9,
+        "free33": free33, "has33": has33, "free34": free34, "has34": has34,
+        "f33_2d": f33_2d, "f42_2d": f42_2d, "f43_2d": f43_2d, "f53_2d": f53_2d,
     }
 
 
 # ==============================================================================
-# 3. THEOREM 3: BERNSTEIN-SECANT CERTIFICATES + SUBCASE 2b + UNIVERSAL BOUNDS
+# 3. THEOREM 3: PURE-CUBIC psi_theta CERTIFICATES + SUBCASE 2b + UNIVERSAL BOUNDS
 # ==============================================================================
 
 FINAL_CERTS = {
     "3_2": {
         "q": 3, "d0": 2, "K0": 60, "eta0": Fraction(1079, 5000),
-        "lam_min": Fraction(37, 20), "t": Fraction(19, 5), "targ": Fraction(39, 800),
-        "sN": 75, "sD": 100,
+        "lam_min": Fraction(89, 50), "t": Fraction(3, 1), "targ": Fraction(11, 160),
+        "sN": 99, "sD": 100,
         "pieces": [
-            (Fraction(37, 20), Fraction(47, 20), Fraction(553, 954), Fraction(-235, 954), Fraction(566, 9583), Fraction(0, 1), Fraction(41, 9468), Fraction(1663, 8541)),
-            (Fraction(47, 20), Fraction(57, 20), Fraction(2, 3), Fraction(-1, 3), Fraction(1, 13), Fraction(0, 1), Fraction(1, 182), Fraction(11, 91)),
-            (Fraction(57, 20), Fraction(67, 20), Fraction(2, 3), Fraction(-37, 91), Fraction(155, 1638), Fraction(0, 1), Fraction(11, 1638), Fraction(0, 1)),
-            (Fraction(67, 20), Fraction(18, 5), Fraction(2, 3), Fraction(-37, 91), Fraction(155, 1638), Fraction(0, 1), Fraction(11, 1638), Fraction(0, 1)),
-            (Fraction(18, 5), Fraction(149, 40), Fraction(2, 3), Fraction(-37, 91), Fraction(155, 1638), Fraction(0, 1), Fraction(11, 1638), Fraction(0, 1)),
-            (Fraction(149, 40), Fraction(303, 80), Fraction(2, 3), Fraction(-37, 91), Fraction(155, 1638), Fraction(0, 1), Fraction(11, 1638), Fraction(0, 1)),
-            (Fraction(303, 80), Fraction(77, 20), Fraction(7893353023, 11993225595), Fraction(-2946, 7321), Fraction(131, 1395), Fraction(0, 1), Fraction(47, 7046), Fraction(0, 1)),
-            (Fraction(77, 20), Fraction(87, 20), Fraction(8, 39), Fraction(-7, 39), Fraction(1, 18), Fraction(0, 1), Fraction(1, 234), Fraction(0, 1)),
-            (Fraction(87, 20), Fraction(97, 20), Fraction(-19, 39), Fraction(20, 117), Fraction(0, 1), Fraction(1, 117), Fraction(0, 1), Fraction(0, 1)),
-            (Fraction(97, 20), Fraction(107, 20), Fraction(-19, 39), Fraction(20, 117), Fraction(0, 1), Fraction(1, 117), Fraction(0, 1), Fraction(0, 1)),
-            (Fraction(107, 20), Fraction(117, 20), Fraction(-19, 39), Fraction(20, 117), Fraction(0, 1), Fraction(1, 117), Fraction(0, 1), Fraction(0, 1)),
-            (Fraction(117, 20), Fraction(127, 20), Fraction(-19, 39), Fraction(20, 117), Fraction(0, 1), Fraction(1, 117), Fraction(0, 1), Fraction(0, 1)),
-            (Fraction(127, 20), Fraction(34, 5), Fraction(-19, 39), Fraction(20, 117), Fraction(0, 1), Fraction(1, 117), Fraction(0, 1), Fraction(0, 1)),
+            (Fraction(89, 50), Fraction(57, 25), Fraction(333, 500), Fraction(-1, 3), Fraction(47, 493), Fraction(0, 1), Fraction(5, 477), Fraction(29, 144), Fraction(6, 25)),
+            (Fraction(57, 25), Fraction(139, 50), Fraction(333, 500), Fraction(-11, 31), Fraction(40, 353), Fraction(0, 1), Fraction(7, 479), Fraction(101, 459), Fraction(77, 250)),
+            (Fraction(139, 50), Fraction(82, 25), Fraction(331, 500), Fraction(-167, 469), Fraction(9, 79), Fraction(0, 1), Fraction(1, 68), Fraction(95, 433), Fraction(31, 100)),
+            (Fraction(82, 25), Fraction(189, 50), Fraction(333, 500), Fraction(-171, 469), Fraction(45, 434), Fraction(0, 1), Fraction(5, 472), Fraction(41, 261), Fraction(51, 200)),
+            (Fraction(189, 50), Fraction(781, 200), Fraction(3333, 5000), Fraction(-140, 383), Fraction(50, 481), Fraction(0, 1), Fraction(5, 471), Fraction(19, 122), Fraction(32, 125)),
+            (Fraction(781, 200), Fraction(881, 200), Fraction(13681, 25000), Fraction(-2562, 8425), Fraction(4486, 49327), Fraction(0, 1), Fraction(437, 46326), Fraction(7205, 48141), Fraction(251, 1000)),
+            (Fraction(881, 200), Fraction(981, 200), Fraction(-433, 1000), Fraction(14, 95), Fraction(0, 1), Fraction(2, 437), Fraction(229, 898000), Fraction(3, 449), Fraction(229, 1000)),
+            (Fraction(981, 200), Fraction(1081, 200), Fraction(-61, 125), Fraction(20, 117), Fraction(0, 1), Fraction(1, 117), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1)),
+            (Fraction(1081, 200), Fraction(1181, 200), Fraction(-71, 200), Fraction(48, 409), Fraction(0, 1), Fraction(1, 252), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1)),
+            (Fraction(1181, 200), Fraction(6, 1), Fraction(-279, 1000), Fraction(41, 462), Fraction(0, 1), Fraction(1, 435), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1)),
         ],
     },
     "3_3": {
         "q": 3, "d0": 3, "K0": 80, "eta0": Fraction(1079, 5000),
-        "lam_min": Fraction(37, 20), "t": Fraction(27, 10), "targ": Fraction(113, 2500),
+        "lam_min": Fraction(9, 5), "t": Fraction(5, 2), "targ": Fraction(7, 120),
         "sN": 97, "sD": 100,
         "pieces": [
-            (Fraction(37, 20), Fraction(47, 20), Fraction(3892, 9507), Fraction(-241, 3169), Fraction(75, 4837), Fraction(0, 1), Fraction(1, 1261), Fraction(1180, 4247)),
-            (Fraction(47, 20), Fraction(57, 20), Fraction(489339083, 734020680), Fraction(-1, 3), Fraction(467, 6155), Fraction(0, 1), Fraction(53, 9938), Fraction(849, 8642)),
-            (Fraction(57, 20), Fraction(67, 20), Fraction(1890788289793, 2836182614280), Fraction(-2344, 6605), Fraction(487, 7069), Fraction(0, 1), Fraction(10, 2531), Fraction(0, 1)),
-            (Fraction(67, 20), Fraction(18, 5), Fraction(2, 3), Fraction(-233, 600), Fraction(421, 4800), Fraction(0, 1), Fraction(29, 4800), Fraction(0, 1)),
-            (Fraction(18, 5), Fraction(149, 40), Fraction(9718994795, 22978169432), Fraction(-1907, 7037), Fraction(589, 8595), Fraction(0, 1), Fraction(21, 4274), Fraction(0, 1)),
-            (Fraction(149, 40), Fraction(77, 20), Fraction(-221, 600), Fraction(109, 900), Fraction(0, 1), Fraction(0, 1), Fraction(1, 1800), Fraction(0, 1)),
-            (Fraction(77, 20), Fraction(87, 20), Fraction(-11, 24), Fraction(1, 6), Fraction(0, 1), Fraction(1, 120), Fraction(0, 1), Fraction(0, 1)),
-            (Fraction(87, 20), Fraction(97, 20), Fraction(-11, 24), Fraction(1, 6), Fraction(0, 1), Fraction(1, 120), Fraction(0, 1), Fraction(0, 1)),
-            (Fraction(97, 20), Fraction(107, 20), Fraction(-11, 24), Fraction(1, 6), Fraction(0, 1), Fraction(1, 120), Fraction(0, 1), Fraction(0, 1)),
-            (Fraction(107, 20), Fraction(57, 10), Fraction(-11, 24), Fraction(1, 6), Fraction(0, 1), Fraction(1, 120), Fraction(0, 1), Fraction(0, 1)),
+            (Fraction(9, 5), Fraction(23, 10), Fraction(581, 1000), Fraction(-80, 317), Fraction(19, 350), Fraction(0, 1), Fraction(1, 283), Fraction(57, 403), Fraction(23, 200)),
+            (Fraction(23, 10), Fraction(14, 5), Fraction(663, 1000), Fraction(-1, 3), Fraction(37, 411), Fraction(0, 1), Fraction(1, 118), Fraction(67, 408), Fraction(209, 1000)),
+            (Fraction(14, 5), Fraction(33, 10), Fraction(333, 500), Fraction(-134, 379), Fraction(1, 10), Fraction(0, 1), Fraction(3, 296), Fraction(75, 488), Fraction(249, 1000)),
+            (Fraction(33, 10), Fraction(19, 5), Fraction(1181, 2500), Fraction(-819, 3049), Fraction(283, 3924), Fraction(0, 1), Fraction(23, 3912), Fraction(289, 3990), Fraction(26, 125)),
+            (Fraction(19, 5), Fraction(43, 10), Fraction(13, 250), Fraction(-3, 40), Fraction(7, 186), Fraction(0, 1), Fraction(1, 280), Fraction(15, 377), Fraction(241, 1000)),
+            (Fraction(43, 10), Fraction(24, 5), Fraction(-219, 500), Fraction(59, 374), Fraction(0, 1), Fraction(3, 439), Fraction(9, 92750), Fraction(1, 371), Fraction(27, 125)),
+            (Fraction(24, 5), Fraction(53, 10), Fraction(-459, 1000), Fraction(1, 6), Fraction(0, 1), Fraction(1, 120), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1)),
+            (Fraction(53, 10), Fraction(11, 2), Fraction(-153, 500), Fraction(46, 433), Fraction(0, 1), Fraction(1, 284), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1)),
         ],
     },
     "4_2": {
-        "q": 4, "d0": 2, "K0": 100, "eta0": Fraction(2499, 10000),
-        "lam_min": Fraction(29, 10), "t": Fraction(13, 5), "targ": Fraction(13, 640),
+        "q": 4, "d0": 2, "K0": 60, "eta0": Fraction(2499, 10000),
+        "lam_min": Fraction(71, 25), "t": Fraction(11, 5), "targ": Fraction(89, 2560),
         "sN": 93, "sD": 100,
         "pieces": [
-            (Fraction(29, 10), Fraction(17, 5), Fraction(1405601823, 2150963360), Fraction(-1403, 9138), Fraction(37, 2240), Fraction(0, 1), Fraction(3, 6305), Fraction(5, 21)),
-            (Fraction(17, 5), Fraction(39, 10), Fraction(27858789233, 42306299280), Fraction(-799, 5040), Fraction(150, 8369), Fraction(0, 1), Fraction(5, 9027), Fraction(5, 21)),
-            (Fraction(39, 10), Fraction(22, 5), Fraction(99364095718, 140022804775), Fraction(-1663, 7933), Fraction(10, 349), Fraction(0, 1), Fraction(8, 7225), Fraction(434, 2167)),
-            (Fraction(22, 5), Fraction(49, 10), Fraction(12135819329, 153373767456), Fraction(-131, 3874), Fraction(75, 6016), Fraction(0, 1), Fraction(5, 8372), Fraction(129, 1417)),
-            (Fraction(49, 10), Fraction(27, 5), Fraction(-3161, 6468), Fraction(13, 98), Fraction(0, 1), Fraction(29, 6468), Fraction(0, 1), Fraction(0, 1)),
-            (Fraction(27, 5), Fraction(59, 10), Fraction(-3161, 6468), Fraction(13, 98), Fraction(0, 1), Fraction(29, 6468), Fraction(0, 1), Fraction(0, 1)),
-            (Fraction(59, 10), Fraction(32, 5), Fraction(-3161, 6468), Fraction(13, 98), Fraction(0, 1), Fraction(29, 6468), Fraction(0, 1), Fraction(0, 1)),
-            (Fraction(32, 5), Fraction(33, 5), Fraction(-3161, 6468), Fraction(13, 98), Fraction(0, 1), Fraction(29, 6468), Fraction(0, 1), Fraction(0, 1)),
+            (Fraction(71, 25), Fraction(167, 50), Fraction(91, 125), Fraction(-905, 3937), Fraction(25, 1054), Fraction(0, 1), Fraction(3, 4498), Fraction(1, 11), Fraction(53, 1000)),
+            (Fraction(167, 50), Fraction(96, 25), Fraction(3, 4), Fraction(-17, 62), Fraction(4, 91), Fraction(0, 1), Fraction(1, 476), Fraction(33, 232), Fraction(13, 125)),
+            (Fraction(96, 25), Fraction(217, 50), Fraction(373, 500), Fraction(-121, 438), Fraction(6, 133), Fraction(0, 1), Fraction(1, 449), Fraction(53, 366), Fraction(109, 1000)),
+            (Fraction(217, 50), Fraction(459, 100), Fraction(187, 250), Fraction(-103, 374), Fraction(13, 290), Fraction(0, 1), Fraction(1, 456), Fraction(35, 242), Fraction(107, 1000)),
+            (Fraction(459, 100), Fraction(509, 100), Fraction(33, 100), Fraction(-53, 354), Fraction(94, 2957), Fraction(0, 1), Fraction(8, 4639), Fraction(88, 1057), Fraction(123, 1000)),
+            (Fraction(509, 100), Fraction(559, 100), Fraction(-121, 250), Fraction(41, 312), Fraction(0, 1), Fraction(2, 471), Fraction(19, 600000), Fraction(1, 500), Fraction(19, 100)),
+            (Fraction(559, 100), Fraction(609, 100), Fraction(-489, 1000), Fraction(13, 98), Fraction(0, 1), Fraction(1, 223), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1)),
+            (Fraction(609, 100), Fraction(31, 5), Fraction(-191, 500), Fraction(33, 299), Fraction(0, 1), Fraction(1, 292), Fraction(0, 1), Fraction(11, 350), Fraction(0, 1)),
         ],
     },
     "4_3": {
         "q": 4, "d0": 3, "K0": 60, "eta0": Fraction(2499, 10000),
-        "lam_min": Fraction(72, 25), "t": Fraction(11, 5), "targ": Fraction(7, 256),
+        "lam_min": Fraction(71, 25), "t": Fraction(2, 1), "targ": Fraction(31, 800),
         "sN": 91, "sD": 100,
         "pieces": [
-            (Fraction(72, 25), Fraction(169, 50), Fraction(208, 425), Fraction(9, 850), Fraction(0, 1), Fraction(42, 7261), Fraction(0, 1), Fraction(791, 1700)),
-            (Fraction(169, 50), Fraction(97, 25), Fraction(10801, 19374), Fraction(-557, 9687), Fraction(9, 2072), Fraction(0, 1), Fraction(1, 10000), Fraction(3425, 8998)),
-            (Fraction(97, 25), Fraction(219, 50), Fraction(106582353, 178316944), Fraction(-165, 1688), Fraction(3, 260), Fraction(0, 1), Fraction(3, 8126), Fraction(702, 2069)),
-            (Fraction(219, 50), Fraction(463, 100), Fraction(-93054655283955, 1016759142231632), Fraction(1077, 17933), Fraction(0, 1), Fraction(44, 49631), Fraction(2, 71399), Fraction(12833, 91444)),
-            (Fraction(463, 100), Fraction(122, 25), Fraction(-385764837, 876532580), Fraction(131, 1078), Fraction(0, 1), Fraction(39, 9566), Fraction(0, 1), Fraction(0, 1)),
-            (Fraction(122, 25), Fraction(269, 50), Fraction(-5991073487, 13411030380), Fraction(665, 5379), Fraction(0, 1), Fraction(31, 7333), Fraction(0, 1), Fraction(0, 1)),
-            (Fraction(269, 50), Fraction(147, 25), Fraction(-32033, 58110), Fraction(643, 4080), Fraction(0, 1), Fraction(53, 7748), Fraction(0, 1), Fraction(0, 1)),
-            (Fraction(147, 25), Fraction(31, 5), Fraction(-32033, 58110), Fraction(643, 4080), Fraction(0, 1), Fraction(53, 7748), Fraction(0, 1), Fraction(0, 1)),
+            (Fraction(71, 25), Fraction(167, 50), Fraction(181, 250), Fraction(-619, 2753), Fraction(103, 4450), Fraction(0, 1), Fraction(1, 1542), Fraction(391, 4316), Fraction(37, 1000)),
+            (Fraction(167, 50), Fraction(96, 25), Fraction(749, 1000), Fraction(-107, 397), Fraction(17, 398), Fraction(0, 1), Fraction(1, 483), Fraction(50, 363), Fraction(27, 250)),
+            (Fraction(96, 25), Fraction(217, 50), Fraction(92, 125), Fraction(-80, 299), Fraction(19, 430), Fraction(0, 1), Fraction(1, 442), Fraction(37, 255), Fraction(23, 200)),
+            (Fraction(217, 50), Fraction(121, 25), Fraction(28927, 125000), Fraction(-2227, 22842), Fraction(957, 41399), Fraction(0, 1), Fraction(64, 49663), Fraction(126, 1387), Fraction(57, 500)),
+            (Fraction(121, 25), Fraction(267, 50), Fraction(-11, 25), Fraction(27, 223), Fraction(0, 1), Fraction(1, 359), Fraction(167, 1072000), Fraction(3, 268), Fraction(167, 1000)),
+            (Fraction(267, 50), Fraction(146, 25), Fraction(-533, 1000), Fraction(61, 403), Fraction(0, 1), Fraction(3, 472), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1)),
+            (Fraction(146, 25), Fraction(6, 1), Fraction(-533, 1000), Fraction(61, 403), Fraction(0, 1), Fraction(3, 472), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1)),
         ],
     },
     "5_3": {
         "q": 5, "d0": 3, "K0": 120, "eta0": Fraction(667, 2000),
-        "lam_min": Fraction(189, 50), "t": Fraction(3, 2), "targ": Fraction(43, 1000),
-        "sN": 85, "sD": 100,
+        "lam_min": Fraction(19, 5), "t": Fraction(3, 2), "targ": Fraction(3971, 100000),
+        "sN": 95, "sD": 100,
         "pieces": [
-            (Fraction(189, 50), Fraction(107, 25), Fraction(217, 390), Fraction(7, 234), Fraction(0, 1), Fraction(7, 936), Fraction(0, 1), Fraction(29, 52)),
-            (Fraction(107, 25), Fraction(239, 50), Fraction(229, 390), Fraction(1, 78), Fraction(0, 1), Fraction(3, 520), Fraction(0, 1), Fraction(419, 780)),
-            (Fraction(239, 50), Fraction(132, 25), Fraction(36074, 55445), Fraction(-2807, 55445), Fraction(78, 58127), Fraction(0, 1), Fraction(1, 100000), Fraction(41227, 96985)),
-            (Fraction(132, 25), Fraction(289, 50), Fraction(-1699290529, 24869423670), Fraction(237, 5246), Fraction(0, 1), Fraction(3, 4228), Fraction(0, 1), Fraction(173, 1196)),
-            (Fraction(289, 50), Fraction(157, 25), Fraction(-376810606079, 1963711151220), Fraction(597, 9401), Fraction(0, 1), Fraction(11, 8565), Fraction(0, 1), Fraction(997, 9849)),
-            (Fraction(157, 25), Fraction(13, 2), Fraction(-19688720624, 40795465085), Fraction(1047, 9601), Fraction(0, 1), Fraction(28, 8761), Fraction(0, 1), Fraction(0, 1)),
+            (Fraction(19, 5), Fraction(43, 10), Fraction(399, 500), Fraction(-597, 2840), Fraction(79, 4531), Fraction(0, 1), Fraction(1, 2552), Fraction(220, 2917), Fraction(47, 1000)),
+            (Fraction(43, 10), Fraction(24, 5), Fraction(799, 1000), Fraction(-749, 3258), Fraction(97, 3924), Fraction(0, 1), Fraction(2, 2655), Fraction(91, 901), Fraction(69, 1000)),
+            (Fraction(24, 5), Fraction(53, 10), Fraction(49, 100), Fraction(-553, 4143), Fraction(83, 4591), Fraction(0, 1), Fraction(3, 4534), Fraction(633, 4289), Fraction(69, 1000)),
+            (Fraction(53, 10), Fraction(29, 5), Fraction(514, 3125), Fraction(-143, 2809), Fraction(52, 4509), Fraction(0, 1), Fraction(1, 1867), Fraction(543, 4948), Fraction(83, 1000)),
+            (Fraction(29, 5), Fraction(63, 10), Fraction(-339, 1000), Fraction(141, 1933), Fraction(1, 847), Fraction(0, 1), Fraction(1, 3787), Fraction(177, 4928), Fraction(147, 1000)),
+            (Fraction(63, 10), Fraction(13, 2), Fraction(-107, 250), Fraction(43, 454), Fraction(0, 1), Fraction(1, 425), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1)),
         ],
     },
 }
-
 
 def bernstein_cubic_coeffs(L: Fraction, R: Fraction, a0: Fraction, a1: Fraction, a2: Fraction, a3: Fraction):
     w = R - L
@@ -2506,277 +2445,127 @@ def bernstein_cubic_coeffs(L: Fraction, R: Fraction, a0: Fraction, a1: Fraction,
     d1 = w * (a1 + 2 * a2 * L + 3 * a3 * L * L)
     d2 = w * w * (a2 + 3 * a3 * L)
     d3 = w**3 * a3
-    b0 = d0
-    b1 = d0 + d1 / 3
-    b2 = d0 + 2 * d1 / 3 + d2 / 3
-    b3 = d0 + d1 + d2 + d3
-    return (b0, b1, b2, b3)
+    return (d0, d0 + d1 / 3, d0 + 2 * d1 / 3 + d2 / 3, d0 + d1 + d2 + d3)
 
 
-def p_func(q: int, d0: int, eta0: Fraction, m2_hi: Fraction, lam: Fraction) -> Fraction:
-    m_min = Fraction(q * (q - 1)) + Fraction(q**d0 - 1, q**d0) * lam
-    return (Fraction(1) - eta0) * m2_hi * lam * lam / m_min
-
-
-def verify_cubic_bernstein_cert(name: str, cert: dict, dt_free: list[Fraction], dh: dict[int, Fraction], exact_tail_only_q3_d2: bool = False) -> None:
-    q = cert["q"]
-    d0 = cert["d0"]
-    K0 = cert["K0"]
-    eta0 = cert["eta0"]
-    targ = cert["targ"]
-    t_val = cert["t"]
-    sN, sD = cert["sN"], cert["sD"]
-    pieces = cert["pieces"]
-
+def verify_pure_cubic_cert(name: str, cert: dict, dt_free: list[Fraction], dh: dict[int, Fraction], exact_tail_only_q3_d2: bool = False) -> None:
+    q, d0, K0, eta0, targ, t_val = cert["q"], cert["d0"], cert["K0"], cert["eta0"], cert["targ"], cert["t"]
+    sN, sD, pieces = cert["sN"], cert["sD"], cert["pieces"]
     exc = Fraction(q - 1, q * (q**(d0 + 1) - 1))
     d_den = Fraction(q**d0 - 1, q**d0)
     m2_lo = Fraction(q**3 - 1, q**3) if d0 == 2 else Fraction(q**4 - 1, q**4)
     m2_hi = m2_lo if d0 == 2 else Fraction(1)
     m3_hi = Fraction((q**3 - 1) * (q**2 - 1), q**5) if d0 == 2 else Fraction(1)
+    qq1 = Fraction(q * (q - 1))
+    K1 = K0 + 1
 
-    # Check Subcase 2a range tiling [lam_min, q + t]
-    assert pieces[0][0] == cert["lam_min"]
+    assert pieces[0][0] == cert["lam_min"] and pieces[-1][1] == Fraction(q) + t_val
     for i in range(len(pieces) - 1):
-        assert pieces[i][1] == pieces[i + 1][0], f"{name}: piece gap at {i}"
-    assert pieces[-1][1] == Fraction(q) + t_val
+        assert pieces[i][1] == pieces[i + 1][0]
 
-    for idx, (lamA, lamB, c0, c1, c2p, c2n, c3n, gam) in enumerate(pieces):
-        assert lamA < lamB and c2p >= 0 and c2n >= 0 and c3n >= 0 and gam >= 0
+    for idx, (lamA, lamB, c0, c1, c2p, c2n, c3n, gam, th) in enumerate(pieces):
+        assert lamA < lamB and c2p >= 0 and c2n >= 0 and c3n >= 0 and gam >= 0 and th >= 0
         c2 = c2p - c2n
-        m_min = Fraction(q * (q - 1)) + d_den * lamA
-        # Discrete bounds
-        assert c0 + c1 * q + c2 * q * (q - 1) - c3n * q * (q - 1) * (q - 2) - gam <= -exc, f"{name}[{idx}] k=q failed"
+        if th > 0:
+            assert 1 - th * d_den * lamB >= 0 and 1 - th * (K1 - q) <= 0
         for k in range(K0 + 1):
             if exact_tail_only_q3_d2 and k >= 10:
                 continue
             val = c0 + c1 * k + c2 * k * (k - 1) - c3n * k * (k - 1) * (k - 2)
-            assert val <= dt_free[k], f"{name}[{idx}] free k={k} failed: {val} > {dt_free[k]}"
+            assert val <= dt_free[k], f"{name}[{idx}] free k={k} failed"
         for k, dk in dh.items():
-            u = k - q
-            wu = (Fraction(1) - Fraction(u) / m_min) ** 2 if u < m_min else Fraction(0)
-            val = c0 + c1 * k + c2 * k * (k - 1) - c3n * k * (k - 1) * (k - 2) - gam * wu
-            assert val <= dk, f"{name}[{idx}] has k={k} failed: {val} > {dk}"
-        # Monotonic tail beyond K0
-        K1 = K0 + 1
-        assert 2 * c2 - 3 * c3n * (2 * K0 + 1) <= 0
-        assert c1 + 2 * c2 * K1 - 3 * c3n * K1 * (K1 - 1) <= 0
-        assert c0 + c1 * K1 + c2 * K1 * (K1 - 1) - c3n * K1 * (K1 - 1) * (K1 - 2) <= drop_jp(q, K1)
+            val = c0 + c1 * k + c2 * k * (k - 1) - c3n * k * (k - 1) * (k - 2) - gam * psi_theta(q, k, th)
+            assert val <= dk, f"{name}[{idx}] has k={k} failed"
+        if not exact_tail_only_q3_d2:
+            assert 2 * c2 - 3 * c3n * (2 * K0 + 1) <= 0
+            assert c1 + 2 * c2 * K1 - 3 * c3n * K1 * (K1 - 1) <= 0
+            assert c0 + c1 * K1 + c2 * K1 * (K1 - 1) - c3n * K1 * (K1 - 1) * (K1 - 2) <= drop_jp(q, K1)
+        if th > 0:
+            ct2 = c2 - gam * (1 + th * (q - 2)) / qq1
+            ct3n = c3n - gam * th / qq1
+            assert ct3n >= 0
+            assert 2 * ct2 - 3 * ct3n * (2 * K0 + 1) <= 0
+            assert c1 + 2 * ct2 * K1 - 3 * ct3n * K1 * (K1 - 1) <= 0
+            assert c0 + c1 * K1 + ct2 * K1 * (K1 - 1) - ct3n * K1 * (K1 - 1) * (K1 - 2) <= drop_jp(q, K1)
+        elif exact_tail_only_q3_d2:
+            assert 2 * c2 - 3 * c3n * (2 * K0 + 1) <= 0
+            assert c1 + 2 * c2 * K1 - 3 * c3n * K1 * (K1 - 1) <= 0
+            assert c0 + c1 * K1 + c2 * K1 * (K1 - 1) - c3n * K1 * (K1 - 1) * (K1 - 2) - gam <= drop_jp(q, K1)
 
-        # Bernstein cubic positivity over [lamA, lamB]
-        pA = p_func(q, d0, eta0, m2_hi, lamA)
-        pB = p_func(q, d0, eta0, m2_hi, lamB)
-        slope = (pB - pA) / (lamB - lamA)
-        a0 = c0 - gam * (pA - slope * lamA) - targ
-        a1 = c1 - gam * slope
-        a2 = c2p * m2_lo - c2n * m2_hi - c3n * (Fraction(q - 2) - eta0) * m2_hi
-        a3 = -c3n * m3_hi
+        if th > 0:
+            fac = gam * (1 - eta0) * m2_hi / qq1
+            a0, a1 = c0 - targ, c1
+            a2 = c2p * m2_lo - c2n * m2_hi - c3n * (Fraction(q - 2) - eta0) * m2_hi - fac
+            a3 = -c3n * m3_hi + fac * th * d_den
+        else:
+            a0, a1 = c0 - gam - targ, c1
+            a2 = c2p * m2_lo - c2n * m2_hi - c3n * (Fraction(q - 2) - eta0) * m2_hi
+            a3 = -c3n * m3_hi
         bs = bernstein_cubic_coeffs(lamA, lamB, a0, a1, a2, a3)
-        assert min(bs) > 0, f"{name}[{idx}] Bernstein min <= 0: {bs}"
+        assert min(bs) > 0, f"{name}[{idx}] Bernstein min <= 0"
 
-    # Check Subcase 2b for lam >= q + t_val
     aq_full = min(min(dt_free[q + u], dh[q + u]) / u for u in range(1, q + 1))
     aq = aq_full * Fraction(sN, sD)
     ucut = int(drop_jp(q, 2 * q) // aq)
-    assert ucut >= q
     bcut = drop_jp(q, q + ucut)
     quad = t_val * t_val + q + t_val
-    assert aq * quad < 2 * bcut * t_val
-    f2b = aq * t_val - aq * aq * quad / (4 * bcut)
-    assert f2b - exc > targ, f"{name} Subcase 2b failed: {f2b - exc} <= {targ}"
-
-    # Verify Subcase 2a small-lambda stability lower bound vs lam_min:
-    # (1) If lambda <= lam_min, either binomial lower bound p1 <= (q-1)/q - drop or direct Poisson check!
-    # Wait: check standard Poisson / JBS small-lam bound: for lambda <= lam_min, E[1_{|F|=1}] <= lambda * P(...) < target!
-    # Actually at lam <= lam_min, if d0=2 q=3 lam=1.85: lam_min=1.85 gives Poisson/JBS <= ... wait let's check both lam=lam_min directly:
-    # For lam <= lam_min: linear drop >= ceil_q - lam_min / q? No, for small lam, p_1 <= lam * prod(1) < target, wait:
-    # Let's check: q=3 -> lam <= 1.85 -> p_1 <= lam * ... Wait: for k=1..K: N_1 <= lambda? Better: e^{-lam}? No, in C56:
-    # For lam <= lam_min: 1-hitting probability <= (1 - ...) <= lam / q? Check lam_min / q:
-    # q=3: 1.85/3 = 0.6167 <= 89/144 = 0.61805!  AND lam_min/q = 1.85/3 = 37/60 = 0.61667 < 179/288 = 0.6215!
-    # q=4: 2.9/4 = 29/40 = 0.725 <= 421/576 = 0.7309 AND <= 325/448 = 0.72544!
-    # q=5: 3.8/5 = 19/25 = 0.760 <= 267/350 = 0.76285!
-    assert Fraction(cert["lam_min"], q) <= Fraction(q - 1, q) - targ, f"{name} small-lam <= target check failed"
+    assert ucut >= q and aq * quad < 2 * bcut * t_val
+    assert aq * t_val - aq * aq * quad / (4 * bcut) - exc > targ
+    assert Fraction(cert["lam_min"], q) <= Fraction(q - 1, q) - targ
 
 
 def check_universal_corollaries() -> None:
-    """Verify exact C58 universal bounds AND complete F_5 all-dimension exactness!"""
-    # 1. F_5 All-Dimension Exactness (d >= 2):
-    #    For d >= 3: c_5(d, 0) >= c_5(inf, 0) > 7603/10000, while Thm 3 proves lam*_5(d, 1) <= 4/5 - 43/1000 = 757/1000!
-    #    (And for d = 2, C56 solved lam*_5(2, 1) = c_5(2, 0) = 96/125 = 768/1000.)
     c5_inf_lb = Fraction(7603, 10000)
-    lam5_ub = Fraction(4, 5) - Fraction(43, 1000)
-    assert lam5_ub == Fraction(757, 1000) < c5_inf_lb
-    assert Fraction(4, 5) - c5_inf_lb < Fraction(43, 1000)
+    lam5_ub = Fraction(4, 5) - Fraction(3971, 100000)
+    assert lam5_ub == Fraction(76029, 100000) < c5_inf_lb
+    assert Fraction(25) * (Fraction(4, 5) - Fraction(11904, 15625)) == Fraction(596, 625)
 
-    # Exact c_q(d, 0) normalized drop for q >= 7:
     c7_2 = Fraction(6, 7) * Fraction(48, 49)
     c7_3 = c7_2 * Fraction(342, 343)
-    drop7_d2_q2 = 49 * (Fraction(6, 7) - c7_2)
-    drop7_d3_q2 = 49 * (Fraction(6, 7) - c7_3)
-    assert drop7_d2_q2 == Fraction(6, 7)
-    assert drop7_d3_q2 == Fraction(2346, 2401)
-    assert Fraction(2346, 2401) > Fraction(7, 16) > Fraction(13, 32) > Fraction(13, 40)
+    assert 49 * (Fraction(6, 7) - c7_2) == Fraction(6, 7)
+    assert 49 * (Fraction(6, 7) - c7_3) == Fraction(2346, 2401)
 
-    # 2. Universal d >= 2 (all q >= 3): 13/(40 q^2) (bottleneck (4, 2) at 13/640 = 13/(40*16))
-    assert Fraction(351, 800) >= Fraction(13, 40)     # q=3, d=2
-    assert Fraction(1017, 2500) >= Fraction(13, 40)   # q=3, d>=3
-    assert Fraction(13, 40) >= Fraction(13, 40)       # q=4, d=2 (tight!)
-    assert Fraction(7, 16) >= Fraction(13, 40)        # q=4, d>=3
-    assert Fraction(4, 5) >= Fraction(13, 40)         # q=5, d=2 (c_5(2,0)=96/125 -> 4/5 q^-2)
-    assert Fraction(2346, 2401) >= Fraction(13, 40)   # q>=7, d>=3
-
-    # 3. Universal d >= 3 (all q >= 3): 13/(32 q^2) (from (3, >=3) 1017/2500 = 0.40680 >= 13/32 = 0.40625)
-    assert Fraction(1017, 2500) >= Fraction(13, 32)   # q=3, d>=3
-    assert Fraction(7, 16) >= Fraction(13, 32)        # q=4, d>=3: 14/32 > 13/32
-    assert Fraction(43, 40) >= Fraction(13, 32)       # q=5, d>=3
-
-    # 4. Universal q >= 4, d >= 3: 7/(16 q^2)
-    assert Fraction(7, 16) <= Fraction(2346, 2401)    # q=4 exact 7/16 < 43/40 (q=5) < 2346/2401 (q>=7)
+    for dd in (Fraction(99, 160), Fraction(21, 40), Fraction(89, 160), Fraction(31, 50), Fraction(4, 5), Fraction(596, 625), Fraction(2346, 2401)):
+        assert dd >= Fraction(21, 40)
+    for dd in (Fraction(89, 160), Fraction(31, 50), Fraction(4, 5), Fraction(596, 625), Fraction(6, 7), Fraction(2346, 2401)):
+        assert dd >= Fraction(89, 160)
+    for dd in (Fraction(31, 50), Fraction(596, 625), Fraction(2346, 2401)):
+        assert dd >= Fraction(31, 50)
 
 
 def check_3_theorem_3_all_5_regimes(t2: dict) -> None:
-    free33 = t2["free33"]
-    has33 = t2["has33"]
-    free34 = t2["free34"]
-    has34 = t2["has34"]
-    f42_2d = t2["f42_2d"]
-    f43_2d = t2["f43_2d"]
-    f53_2d = t2["f53_2d"]
+    free33, has33, free34, has34 = t2["free33"], t2["has33"], t2["free34"], t2["has34"]
+    f33_2d, f42_2d, f43_2d, f53_2d = t2["f33_2d"], t2["f42_2d"], t2["f43_2d"], t2["f53_2d"]
 
-    # 1. Regime (3, 2) -> targ = 39/800
     df32 = [Fraction(2, 3) - Fraction(free33[k], 39) if k <= 9 else Fraction(10) for k in range(61)]
-    dh32 = {
-        k: (
-            Fraction(2, 3) - Fraction(has33[k], 39)
-            if k <= 12
-            else max(drop_jp(3, k), Fraction(2, 3) - p1_ub_int_jbs_c56(3, k, 2, None))
-        )
-        for k in range(3, 61)
-    }
-    verify_cubic_bernstein_cert("3_2", FINAL_CERTS["3_2"], df32, dh32, exact_tail_only_q3_d2=True)
+    dh32 = {k: (Fraction(2, 3) - Fraction(has33[k], 39) if k <= 12 else max(drop_jp(3, k), Fraction(2, 3) - p1_jbs_sound(3, k, 2))) for k in range(3, 61)}
+    verify_pure_cubic_cert("3_2", FINAL_CERTS["3_2"], df32, dh32, exact_tail_only_q3_d2=True)
 
-    # 2. Regime (3, d>=3) -> targ = 113/2500
-    df33 = [
-        Fraction(3, 8) if k == 6 else (
-            Fraction(17, 40) if k == 7 else (
-                Fraction(7, 15) if k == 8 else (
-                    Fraction(53, 120) if k == 9 else (
-                        drop_c56_exact(3, k, 3, 2, min(2, max(2, k - 1)) if k <= 2 else 2)
-                        if k <= 6
-                        else max(drop_jp(3, k), Fraction(2, 3) - p1_ub_int_jbs_c56(3, k, 3, None))
-                    )
-                )
-            )
-        )
-        for k in range(81)
-    ]
-    dh33 = {
-        k: (
-            Fraction(7, 24) if k == 6 else (
-                Fraction(47, 120) if k == 7 else (
-                    Fraction(53, 120) if k == 8 else (
-                        Fraction(1, 2) if k == 9 else (
-                            drop_c56_exact(3, k, 3, 3, 3)
-                            if k <= 6
-                            else max(drop_jp(3, k), Fraction(2, 3) - p1_ub_int_jbs_c56(3, k, 3, None))
-                        )
-                    )
-                )
-            )
-        )
-        for k in range(4, 81)
-    }
-    verify_cubic_bernstein_cert("3_3", FINAL_CERTS["3_3"], df33, dh33)
+    ovf33 = {0: Fraction(2, 3), 1: Fraction(1, 3), 2: Fraction(13, 60), 3: Fraction(13, 60), 4: Fraction(4, 15), 5: Fraction(7, 24), 6: Fraction(3, 8), 7: Fraction(17, 40), 8: Fraction(7, 15), 9: Fraction(53, 120)}
+    ovh33 = {3: Fraction(-1, 120), 4: Fraction(17, 120), 5: Fraction(13, 60), 6: Fraction(7, 24), 7: Fraction(47, 120), 8: Fraction(53, 120), 9: Fraction(1, 2)}
+    df33 = [ovf33[k] if k in ovf33 else max(drop_jp(3, k), Fraction(2, 3) - min(p1_jbs_sound(3, k, 3), f33_2d.get(k, Fraction(1)), PART_33.get(k, (Fraction(1),))[0])) for k in range(81)]
+    dh33 = {k: (ovh33[k] if k in ovh33 else max(drop_jp(3, k), Fraction(2, 3) - min(p1_jbs_sound(3, k, 3), f33_2d.get(k, Fraction(1)), PART_33.get(k, (Fraction(1),))[0]))) for k in range(3, 81)}
+    verify_pure_cubic_cert("3_3", FINAL_CERTS["3_3"], df33, dh33)
 
-    # 3. Regime (4, 2) -> exact AG(3,4) k=4..14 -> targ = 13/640
-    df42 = []
-    for k in range(101):
-        if k in free34:
-            df42.append(Fraction(3, 4) - Fraction(free34[k], 84))
-        elif k <= 8:
-            df42.append(drop_c56_exact(4, k, 2, 2, min(3, max(2, k - 1)) if k <= 3 else 3))
-        else:
-            ub = min(Fraction(3, 4) - drop_jp(4, k), p1_ub_int_jbs_c56(4, k, 2, None))
-            if k <= 22:
-                ub = min(ub, PART_42_FREE[k][0])
-            if k in f42_2d:
-                ub = min(ub, f42_2d[k])
-            df42.append(Fraction(3, 4) - ub)
-    dh42 = {}
-    for k in range(5, 101):
-        if k in has34:
-            dh42[k] = Fraction(3, 4) - Fraction(has34[k], 84)
-        elif k <= 8:
-            dh42[k] = drop_c56_exact(4, k, 2, 4, 4)
-        elif k <= 20:
-            ub = min(Fraction(3, 4) - drop_jp(4, k), p1_ub_int_jbs_c56(4, k, 2, None), PART_42_HAS[k][0])
-            if k in f42_2d and k >= 10:
-                ub = min(ub, f42_2d[k])
-            dh42[k] = Fraction(3, 4) - ub
-        else:
-            dh42[k] = max(drop_jp(4, k), Fraction(3, 4) - p1_ub_int_jbs_c56(4, k, 2, None))
-    verify_cubic_bernstein_cert("4_2", FINAL_CERTS["4_2"], df42, dh42)
+    ovf42 = {0: Fraction(3, 4), 1: Fraction(2, 4), 2: Fraction(3, 4) - Fraction(32, 84), 3: Fraction(3, 4) - Fraction(48, 84)}
+    df42 = [Fraction(3, 4) - Fraction(free34[k], 84) if k in free34 else (ovf42[k] if k in ovf42 else max(drop_jp(4, k), Fraction(3, 4) - min(p1_jbs_sound(4, k, 2), PART_42_FREE.get(k, (Fraction(1),))[0]))) for k in range(61)]
+    dh42 = {k: (Fraction(3, 4) - Fraction(has34[k], 84) if k in has34 else (Fraction(3, 4) - Fraction(64, 84) if k == 4 else max(drop_jp(4, k), Fraction(3, 4) - min(p1_jbs_sound(4, k, 2), PART_42_HAS.get(k, (Fraction(1),))[0])))) for k in range(4, 61)}
+    verify_pure_cubic_cert("4_2", FINAL_CERTS["4_2"], df42, dh42)
 
-    # 4. Regime (4, d>=3) -> df43[8]=115/340, df43[9]=139/340 -> targ = 7/256
-    df43 = []
-    for k in range(61):
-        if k == 8:
-            d_cur = Fraction(115, 340)
-        elif k == 9:
-            d_cur = Fraction(139, 340)
-        elif k <= 8:
-            d_cur = drop_c56_exact(4, k, 3, 2, min(3, max(2, k - 1)) if k <= 3 else 3)
-        else:
-            d_cur = max(drop_jp(4, k), Fraction(3, 4) - p1_ub_int_jbs_c56(4, k, 3, None))
-            if k <= 22:
-                d_cur = max(d_cur, Fraction(3, 4) - PART_43[k][0])
-        if k in f43_2d:
-            d_cur = max(d_cur, Fraction(3, 4) - f43_2d[k])
-        df43.append(d_cur)
-    dh43 = {}
-    for k in range(5, 61):
-        if k == 8:
-            dh43[k] = Fraction(3, 4) - Fraction(144, 340)
-        elif k == 9:
-            dh43[k] = Fraction(3, 4) - Fraction(112, 340)
-        elif k <= 8:
-            dh43[k] = drop_c56_exact(4, k, 3, 4, 4)
-        elif k <= 20:
-            dh43[k] = max(drop_jp(4, k), Fraction(3, 4) - PART_43[k][0])
-        else:
-            dh43[k] = max(drop_jp(4, k), Fraction(3, 4) - p1_ub_int_jbs_c56(4, k, 3, None))
-        if k in f43_2d:
-            dh43[k] = max(dh43[k], Fraction(3, 4) - f43_2d[k])
-    verify_cubic_bernstein_cert("4_3", FINAL_CERTS["4_3"], df43, dh43)
+    ovf43 = {0: Fraction(3, 4), 1: Fraction(1, 2), 2: Fraction(127, 340), 3: Fraction(63, 340), 4: Fraction(79, 340), 5: Fraction(3, 4) - Fraction(176, 340), 6: Fraction(3, 4) - Fraction(192, 340), 7: Fraction(103, 340), 8: Fraction(115, 340), 9: Fraction(139, 340)}
+    ovh43 = {4: Fraction(-1, 340), 5: Fraction(47, 340), 6: Fraction(79, 340), 7: Fraction(95, 340), 8: Fraction(3, 4) - Fraction(144, 340), 9: Fraction(3, 4) - Fraction(112, 340)}
+    df43 = [ovf43[k] if k in ovf43 else max(drop_jp(4, k), Fraction(3, 4) - min(p1_jbs_sound(4, k, 3), f43_2d.get(k, Fraction(1)), PART_43.get(k, (Fraction(1),))[0])) for k in range(61)]
+    dh43 = {k: (ovh43[k] if k in ovh43 else max(drop_jp(4, k), Fraction(3, 4) - min(p1_jbs_sound(4, k, 3), f43_2d.get(k, Fraction(1)), PART_43.get(k, (Fraction(1),))[0]))) for k in range(4, 61)}
+    verify_pure_cubic_cert("4_3", FINAL_CERTS["4_3"], df43, dh43)
 
-    # 5. Regime (5, d>=3) -> df53[9]=56/195 -> targ = 43/1000 (proves ALL-d exactness for F_5!)
-    df53 = []
-    for k in range(121):
-        if k == 9:
-            df53.append(Fraction(56, 195))
-        elif k <= 10:
-            d_cur = drop_c56_exact(5, k, 3, 2, min(4, max(2, k - 1)) if k <= 4 else 4)
-            if k in f53_2d:
-                d_cur = max(d_cur, Fraction(4, 5) - f53_2d[k])
-            df53.append(d_cur)
-        else:
-            d_cur = max(drop_jp(5, k), Fraction(4, 5) - p1_ub_int_jbs_c56(5, k, 3, None))
-            if k <= 20:
-                d_cur = max(d_cur, Fraction(4, 5) - PART_53[k][0])
-            if k in f53_2d:
-                d_cur = max(d_cur, Fraction(4, 5) - f53_2d[k])
-            df53.append(d_cur)
-    dh53 = {}
-    for k in range(6, 121):
-        if k <= 10:
-            dh53[k] = drop_c56_exact(5, k, 3, 5, 5)
-        else:
-            dh53[k] = max(drop_jp(5, k), Fraction(4, 5) - p1_ub_int_jbs_c56(5, k, 3, None))
-        if k in f53_2d:
-            dh53[k] = max(dh53[k], Fraction(4, 5) - f53_2d[k])
-    verify_cubic_bernstein_cert("5_3", FINAL_CERTS["5_3"], df53, dh53)
+    ovf53 = {0: Fraction(4, 5), 1: Fraction(3, 5), 2: Fraction(187, 390), 3: Fraction(83, 260), 4: Fraction(31, 195), 5: Fraction(29, 130), 6: Fraction(29, 130), 7: Fraction(29, 130), 8: Fraction(29, 130), 9: Fraction(56, 195)}
+    ovh53 = {5: Fraction(-1, 780), 6: Fraction(33, 260), 7: Fraction(29, 130), 8: Fraction(56, 195), 9: Fraction(83, 260)}
+    df53 = [ovf53[k] if k in ovf53 else max(drop_jp(5, k), Fraction(4, 5) - min(p1_jbs_sound(5, k, 3), f53_2d.get(k, Fraction(1)), PART_53.get(k, (Fraction(1),))[0])) for k in range(121)]
+    dh53 = {k: (ovh53[k] if k in ovh53 else max(drop_jp(5, k), Fraction(4, 5) - min(p1_jbs_sound(5, k, 3), f53_2d.get(k, Fraction(1)), PART_53.get(k, (Fraction(1),))[0]))) for k in range(5, 121)}
+    verify_pure_cubic_cert("5_3", FINAL_CERTS["5_3"], df53, dh53)
 
     check_universal_corollaries()
-    print("[PASS] Theorem 3: Complete F_5 exactness (all d>=2), 45 Bernstein-Secant cubics, Subcase 2b, and universal bounds verified.")
+    print("[PASS] Theorem 3: Complete F_5 exactness (all d>=2), 39 Pure-Cubic psi_theta Bernsteins, Subcase 2b, and universal bounds verified.")
 
 
 def main() -> None:

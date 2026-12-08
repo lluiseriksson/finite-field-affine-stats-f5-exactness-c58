@@ -213,20 +213,21 @@ def check_theorem_1_independent() -> None:
                     tmx = Fraction(0)
                 if r1B * r1B + r2B * r2B + r3B * r3B + tmx < sig * MA * MA:
                     return
-                r1c, r2c, r3c = (r1A + r1B) / 2, (r2A + r2B) / 2, (r3A + r3B) / 2
-                h1, h2, h3 = (r1B - r1A) / 2, (r2B - r2A) / 2, (r3B - r3A) / 2
                 s123 = r1A * r2A + r1A * r3A + r2A * r3A
                 p123 = r1A * r2A * r3A
                 z2lb = max(Fraction(0), sig * MA * MA - r1B * r1B - r2B * r2B - r3B * r3B - r4ub * r4ub)
                 v1_nc = MB / 5 - (2 * pp * s123 - 3 * p3_nc * p123) - pp * z2lb
                 is_col = (s123 <= 2 * rm * MB)
-                v1_col = MB / 5 - pp * (2 * s123 - 3 * p123) - pp * z2lb if is_col else Fraction(0)
+                crns = [(x1, x2, x3) for x1 in (r1A, r1B) for x2 in (r2A, r2B) for x3 in (r3A, r3B)]
+                la_v = [2 * x1 * x2 + 2 * x1 * x3 - x2 * x3 for (x1, x2, x3) in crns]
+                lb_v = [3 * (x1 + x2 + x3 - 1) - (x1 * x2 + x1 * x3 + x2 * x3) for (x1, x2, x3) in crns]
+                v1_col = MB / 5 - pp * max(min(la_v), min(lb_v)) - pp * z2lb if is_col else Fraction(0)
                 r4eq3 = (r1B + r2B + 2 * r3B <= MA)
                 c3 = 2 if r4eq3 else 1
-                f1m = max(abs(2 * r1A - 2 * (r2B + r3B) + 3 * r2A * r3A), abs(2 * r1B - 2 * (r2A + r3A) + 3 * r2B * r3B))
-                f2m = max(abs(2 * r2A - 2 * (r1c + r3B) + 3 * r1c * r3A), abs(2 * r2B - 2 * (r1c + r3A) + 3 * r1c * r3B))
-                f3m = max(abs(2 * c3 * r3A - 2 * (r1c + r2c) + 3 * r1c * r2c), abs(2 * c3 * r3B - 2 * (r1c + r2c) + 3 * r1c * r2c))
-                g_ub = (r1c * r1c + r2c * r2c + c3 * r3c * r3c - 2 * (r1c * r2c + r1c * r3c + r2c * r3c) + 3 * r1c * r2c * r3c) + h1 * f1m + h2 * f2m + h3 * f3m
+                g_ub = min(
+                    max(x1 * x1 + x2 * x2 + c3 * x3 * x3 - la for (x1, x2, x3), la in zip(crns, la_v)),
+                    max(x1 * x1 + x2 * x2 + c3 * x3 * x3 - lb for (x1, x2, x3), lb in zip(crns, lb_v)),
+                )
                 ex4 = Fraction(0) if r4eq3 else r4ub * r4ub
                 v2_col = (MB / 5 - pp * sig * MB * MB + pp * (ex4 + g_ub)) if (is_col and z2lb > 0) else Fraction(10)
                 if max(v1_nc, min(v1_col, v2_col) if is_col else Fraction(0)) < c_lb:
@@ -1274,295 +1275,284 @@ def indep_all_spectra() -> dict:
     assert Fraction(9 * 4**6, 97655) <= Fraction(20, 39)
     assert Fraction(9 * 4**7, 488280) <= Fraction(20, 39)
 
+    # Standalone AG(4,3) has k=5 = 48 <= 54, AG(4,4) has k=7 = 135 <= 160, & full AG(2..5,5) checks!
+    assert n1_43((0, 1, 3, 27, 54)) == 48 <= 54
+    norms44 = [v for v in itertools.product(range(4), repeat=4) if next((z for z in v if z != 0), 0) == 1]
+    hb44_7 = [(0,0,0,0), (1,0,0,0), (2,0,0,0), (3,0,0,0), (0,1,0,0), (0,0,1,0), (0,0,0,1)]
+    tot44_7 = 0
+    for nn in norms44:
+        cc = [0, 0, 0, 0]
+        for xx in hb44_7:
+            dp = gf4_add(gf4_add(gf4_mul(nn[0], xx[0]), gf4_mul(nn[1], xx[1])), gf4_add(gf4_mul(nn[2], xx[2]), gf4_mul(nn[3], xx[3])))
+            cc[dp] += 1
+        tot44_7 += sum(1 for v in cc if v == 1)
+    assert tot44_7 == 135 <= 160
+
+    # Standalone AG(2,5) exact k=0..9 free & k=5..9 has:
+    mf25_i, mh25_i = {0: 0, 1: 6, 2: 10}, {}
+    for kk in range(3, 10):
+        bf = bh = 0
+        for c in itertools.combinations(range(2, 25), kk - 2):
+            m = 3 | sum(1 << p for p in c)
+            n1 = sum(1 for lm in lines25_m if (m & lm).bit_count() == 1)
+            if any((m & lm) == lm for lm in lines25_m):
+                if n1 > bh: bh = n1
+            else:
+                if n1 > bf: bf = n1
+        mf25_i[kk] = bf
+        if kk >= 5: mh25_i[kk] = bh
+    assert mf25_i == {0: 0, 1: 6, 2: 10, 3: 15, 4: 20, 5: 18, 6: 18, 7: 18, 8: 18, 9: 16}
+    assert mh25_i == {5: 25, 6: 21, 7: 18, 8: 16, 9: 15}
+
+    # Standalone AG(3,5) free k=4..8 & has k=7..9 (dual scalar tallying):
+    pts35 = list(itertools.product(range(5), repeat=3))
+    norms35 = [v for v in itertools.product(range(5), repeat=3) if next((z for z in v if z != 0), 0) == 1]
+    dot35 = [[(n[0]*x[0] + n[1]*x[1] + n[2]*x[2]) % 5 for x in pts35] for n in norms35]
+    def n1_35_i(S):
+        tot = 0
+        for row in dot35:
+            cc = [0, 0, 0, 0, 0]
+            for p in S: cc[row[p]] += 1
+            tot += sum(1 for v in cc if v == 1)
+        return tot
+    assert n1_35_i((0, 1, 2, 3, 4, 5, 25)) == 88 and 5 * 88 <= 450
+    assert max(n1_35_i((0, 1, 2, 3, 4, 5, 25, p)) for p in range(125) if p not in (0, 1, 2, 3, 4, 5, 25)) == 77
+    assert max(n1_35_i((0, 1, 2, 3, 4, 5, 25, p1, p2)) for i, p1 in enumerate([p for p in range(125) if p not in (0,1,2,3,4,5,25)]) for p2 in [p for p in range(125) if p not in (0,1,2,3,4,5,25)][i+1:]) == 71
+    # Standalone AG(3,5) free k=4..9 (using S_4 orbits) + AG(4,5) free k=8 & has k=8..9 + AG(5,5) has k=9:
+    norms45 = [v for v in itertools.product(range(5), repeat=4) if next((z for z in v if z != 0), 0) == 1]
+    pts45 = list(itertools.product(range(5), repeat=4))
+    dot45 = [[sum(n[i]*x[i] for i in range(4)) % 5 for x in pts45] for n in norms45]
+    def n1_45_i(S):
+        tot = 0
+        for row in dot45:
+            cc = [0, 0, 0, 0, 0]
+            for p in S: cc[row[p]] += 1
+            tot += sum(1 for v in cc if v == 1)
+        return tot
+    i4 = lambda a, b, c, d: 125*a + 25*b + 5*c + d
+    bh45 = (0, i4(1,0,0,0), i4(2,0,0,0), i4(3,0,0,0), i4(4,0,0,0), i4(0,1,0,0), i4(0,0,1,0), i4(0,0,0,1))
+    assert n1_45_i(bh45) == 368 <= 400
+    assert max(n1_45_i(bh45 + (p,)) for p in range(625) if p not in bh45) == 320 <= 375
+    assert max(sum(1 for a in [(1, a2, a3, a4) for a2 in (1,2,3,4) for a3 in (1,2,3,4) for a4 in (1,2,3,4)]
+                   if (a[0]*y[0]+a[1]*y[1]+a[2]*y[2]+a[3]*y[3]) % 5 != 0)
+               for y in itertools.product(range(5), repeat=4) if sum(1 for c in y if c != 0) >= 2) == 52
+    assert 64 + 7 * 52 == 428 <= 450 and Fraction(8 * 4**4, 3905) <= Fraction(450, 780)
+    h59_i = 0
+    for a1, a2, a3, a4, a5 in itertools.product(range(5), repeat=5):
+        if next((z for z in (a1, a2, a3, a4, a5) if z != 0), 0) != 1: continue
+        cc = [5, 0, 0, 0, 0] if a1 == 0 else [1, 1, 1, 1, 1]
+        cc[a2] += 1; cc[a3] += 1; cc[a4] += 1; cc[a5] += 1
+        h59_i += sum(1 for v in cc if v == 1)
+    assert h59_i == 1536 and Fraction(1536, 3905) <= Fraction(400, 780)
+
     return {"free33": free33, "has33": has33, "free34": free34, "has34": has34}
 
 
 # ==============================================================================
-# 3. SELF-CONTAINED 1D DUALS, 46 PARTITIONS, 45 BERNSTEIN CUBICS & UNIVERSAL
+# 3. SELF-CONTAINED SOUND 1D DUALS, 54 nu=0 PARTITIONS, 39 PURE-CUBIC BERNSTEINS & UNIVERSAL
 # ==============================================================================
 
 def indep_drop_jp(q: int, k: int) -> Fraction:
     return Fraction(0) if k <= q else Fraction((q - 1) * (k - q) ** 2, q * ((q - 1) * k + (k - q) ** 2))
 
 
-def indep_p1_int_jbs(q: int, k: int, d0: int, max_empty=None) -> Fraction:
-    n = d0 + 1
-    total_dirs = (q**n - 1) // (q - 1)
-    total_h = q * total_dirs
-    best = Fraction(1)
-    me = max_empty if max_empty is not None else q - 1
-    for t in range(1, min(q, k) + 1):
-        rhs = (t + 1) * k * total_dirs - k * (k - 1)
-        if d0 == 2:
-            need = max(0, q * (q + 1) - (q - 1 if t < q - 1 else me) - k)
-            empty_min = 0 if need == 0 else need * cdiv(k, q + 1)
-        else:
-            empty_min = 0
-        num = rhs - (t + 1) * t * empty_min
-        if num <= 0:
-            return Fraction(0)
-        cand = Fraction(num // (t * (t + 1)), total_h)
-        if cand < best:
-            best = cand
+def indep_p1_jbs_sound(q: int, k: int, d0: int) -> Fraction:
+    if k == 0:
+        return Fraction(0)
+    if k == 1:
+        return Fraction(1, q)
+    m1 = Fraction(k, q)
+    m2 = Fraction(k * (k - 1) * (q + 1), q * (q * q + q + 1)) if d0 == 2 else Fraction(k * (k - 1), q * q)
+    best = min(Fraction(1), m1)
+    for t in range(2, k + 5):
+        num = Fraction(t * (t + 1)) - Fraction(2 * t) * m1 + m2
+        best = min(best, max(Fraction(0), num / Fraction(t * (t - 1))))
+    den = Fraction(1) + m2 - m1
+    if den > 0:
+        nc = (m1 + m2) - m1 * m1
+        best = min(best, Fraction(0) if nc <= 0 else nc / den)
     return best
 
 
-def indep_drop_1d_c56(q: int, k: int, d0: int, m_lo: int, m_hi: int) -> Fraction:
-    ceil_q = Fraction(q - 1, q)
-    if k == 0:
-        return ceil_q
-    if k == 1:
-        return Fraction(q - 2, q)
-    if k <= q - 1:
-        fac_d = Fraction((q - 1) * (q ** (d0 - 1)), q**(d0 + 1) - 1)
-        return max(ceil_q - Fraction(k) * fac_d, Fraction((q - 1) * (q**d0 - 1), q * (q**(d0 + 1) - 1)), ceil_q - indep_p1_int_jbs(q, k, d0, None))
-    u = k - q
-    jp = Fraction((q - 1) * k, (q - 1) * k + u * u) if k > q else Fraction(1)
-    int_np = indep_p1_int_jbs(q, k, d0, q - 2) if d0 == 2 else jp
-    pfac = Fraction((q - 1) * (q ** (d0 - 2)), q**(d0 + 1) - 1)
-    def n0_base(r: int) -> Fraction:
-        return Fraction(q - 1, q**(d0 + 1) - 1) if r == 0 else Fraction(q - 1, q**(d0 + 1) - 1) * Fraction(max(0, q**d0 - r * q**(d0 - 1) + (r * (r - 1) // 2) * q**(d0 - 2)))
-    def fab(a: int, b: int) -> Fraction:
-        M = max(0, q + 1 - a)
-        if M == 0:
-            return Fraction(0)
-        if b == 0:
-            return Fraction(M * q) * pfac
-        hm = Fraction(b * M * M, M + b - 1)
-        bp0 = min(b, M + 1)
-        for bp in (max(1, bp0 - 1), bp0, min(b, bp0 + 1)):
-            if 1 <= bp <= b:
-                hm = max(hm, Fraction(2 * bp * M - bp * (bp - 1), 2))
-        return max(Fraction(0), Fraction(M * q) - hm) * pfac
-    def pn0(kk: int, mm: int) -> int:
-        if kk == 0: return q * (q + 1)
-        if kk == 1: return q * (q + 1) - (q + 1)
-        s1a, s2a = (q + 1) * kk, kk * (kk + q)
-        lb = max(cdiv(s1a, mm), cdiv(kk * (kk - 1), mm * (mm - 1)), cdiv(s1a * s1a, s2a))
-        for t in range(1, mm + 2):
-            if (2 * t + 1) * s1a - s2a > 0:
-                lb = max(lb, cdiv((2 * t + 1) * s1a - s2a, t * (t + 1)))
-        kp = kk - mm
-        if kp > 0:
-            s1, s2 = kp * (q + 1 - mm), kp * (kp - 1) + kp * (q + 1 - mm)
-            le = max(cdiv(s1, mm), cdiv(s1 * s1, s2) if s2 > 0 else 0)
-            for t in range(1, mm + 2):
-                if (2 * t + 1) * s1 - s2 > 0:
-                    le = max(le, cdiv((2 * t + 1) * s1 - s2, t * (t + 1)))
-            lb = max(lb, 1 + mm * q + le)
-        return max(0, q * (q + 1) - lb)
-    def pn1(kk: int, mm: int) -> int:
-        if kk <= 1: return kk * (q + 1)
-        ron, roff = 1 + cdiv(kk - mm, mm - 1), max(mm, cdiv(kk - 1, mm - 1))
-        n0 = max(0, 2 * q - 1 - kk)
-        b1 = mm * max(0, q + 1 - ron) + (kk - mm) * max(0, q + 1 - roff)
-        b2 = max(0, q * (q + 1) - n0 - cdiv(kk * (kk - 1), mm * (mm - 1)))
-        re = kk - mm
-        sl = max(mm * (ron - 1), mm * re - re * (re - 1) // 2, cdiv(mm * mm * re, kk - 1))
-        b3 = max(0, mm * q - sl) + (kk - mm) * max(0, q + 1 - roff)
-        n4 = mm * (q * (q + 1) - n0) - (q + 1) * kk
-        b4 = n4 // (mm - 1) if n4 > 0 else 0
-        b5 = q * (q + 1)
-        for t in range(2, q + 2):
-            num = kk * (kk - 1) - 2 * t * (q + 1) * kk + t * (t + 1) * (q * (q + 1) - n0)
-            b5 = min(b5, num // (t * (t - 1)) if num > 0 else 0)
-        res = min(b1, b2, b3, b4, b5)
-        if q == 5 and kk == 7 and mm == 3: res = min(res, 18)
-        if q == 5 and kk == 9 and mm <= 4: res = min(res, 16)
-        return res
-    best_ub = Fraction(0)
-    for m in range(m_lo, m_hi + 1):
-        uba = Fraction(0)
-        for ml in range(m + 1, k):
-            r = k - ml
-            bo = cdiv(r, min(m - 1, ml - m))
-            bt = cdiv(r, m - 1)
-            ao = 1 + cdiv(ml - m, m - 1)
-            am = max(m, cdiv(ml - 1, m - 1))
-            by = max(ml - m, bt)
-            uo = min(n0_base(ao + bo), fab(ao, bo))
-            um = min(n0_base(am + bt), fab(am, bt))
-            ut = min(n0_base(m + by), fab(m, by), Fraction(1 + pn0(ml, m)) * pfac)
-            s0p = (Fraction(m) * uo + Fraction(ml - m) * um) / Fraction(q)
-            N1, Mt = pn1(ml, m), min(q + 1, max(ml, q - 1))
-            den = q * (q**(d0 + 1) - 1)
-            s0s = Fraction(N1 * (q - 1) * (q - 1) * (q**(d0 - 2)), den)
-            for rp in range(1, min(r, q) + 1):
-                prs = rp * (rp - 1) // 2
-                srv = (N1 * (q - rp) + prs * Mt) if d0 == 2 else (N1 * (q**(d0 - 1) - rp * q**(d0 - 2) + prs * q**(d0 - 3)) + prs * Mt * (q**(d0 - 2) - q**(d0 - 3)))
-                s0s = min(s0s, Fraction(max(0, srv) * (q - 1), den))
-            uba = max(uba, min(s0p, s0s) + Fraction(r) * ut / Fraction(q))
-        ub_np = min(jp, int_np, uba) if k >= m + 2 else Fraction(0)
-        ub_pl = min(jp, Fraction(pn1(k, m)) * pfac)
-        best_ub = max(best_ub, ub_np, ub_pl)
-    return max(ceil_q - best_ub, ceil_q - indep_p1_int_jbs(q, k, d0, None))
+def indep_l_max_ub(q: int, k: int) -> int:
+    if k < q:
+        return 0
+    if k <= 2 * q - 2:
+        return 1
+    b = (k * (k - 1)) // (q * (q - 1))
+    ms = 0
+    for L in range(1, q + 2):
+        if sum(max(0, q - j) for j in range(L)) <= k:
+            ms = L
+    if ms <= q:
+        b = min(b, ms)
+    return min(b, (k * ((k - 1) // (q - 1))) // q)
 
 
-PART_42_FREE = {
-    9: (Fraction(5, 12), Fraction(1, 4), Fraction(2, 1), Fraction(-5, 2)),
-    10: (Fraction(11, 28), Fraction(1, 6), Fraction(0, 1), Fraction(-2, 1)),
-    11: (Fraction(13, 42), Fraction(1, 8), Fraction(0, 1), Fraction(-2, 1)),
-    12: (Fraction(2, 7), Fraction(1, 10), Fraction(0, 1), Fraction(-2, 1)),
-    13: (Fraction(11, 42), Fraction(1, 14), Fraction(0, 1), Fraction(-11, 7)),
-    14: (Fraction(19, 84), Fraction(1, 8), Fraction(0, 1), Fraction(-9, 2)),
-    15: (Fraction(4, 21), Fraction(1, 10), Fraction(0, 1), Fraction(-21, 5)),
-    16: (Fraction(4, 21), Fraction(1, 12), Fraction(0, 1), Fraction(-4, 1)),
-    17: (Fraction(13, 84), Fraction(1, 14), Fraction(0, 1), Fraction(-4, 1)),
-    18: (Fraction(11, 84), Fraction(1, 16), Fraction(0, 1), Fraction(-4, 1)),
-    19: (Fraction(11, 84), Fraction(1, 18), Fraction(0, 1), Fraction(-4, 1)),
-    20: (Fraction(5, 42), Fraction(1, 22), Fraction(0, 1), Fraction(-40, 11)),
-    21: (Fraction(2, 21), Fraction(1, 24), Fraction(0, 1), Fraction(-15, 4)),
-    22: (Fraction(2, 21), Fraction(1, 26), Fraction(0, 1), Fraction(-50, 13)),
+def indep_psi_theta(q: int, k: int, th: Fraction) -> Fraction:
+    w = Fraction(1) - th * Fraction(k - q)
+    return w if w >= 0 else Fraction(indep_l_max_ub(q, k)) * w
+
+
+PART_33 = {
+    10: (Fraction(1, 4), Fraction(1, 8), Fraction(-3, 1)),
+    11: (Fraction(2, 9), Fraction(1, 10), Fraction(-3, 1)),
+    12: (Fraction(4, 21), Fraction(1, 14), Fraction(-18, 7)),
+    13: (Fraction(1, 6), Fraction(1, 16), Fraction(-11, 4)),
+    14: (Fraction(13, 90), Fraction(1, 20), Fraction(-13, 5)),
+    15: (Fraction(5, 36), Fraction(1, 24), Fraction(-5, 2)),
 }
-PART_42_HAS = {k: PART_42_FREE[k] for k in range(9, 21)}
+PART_42_FREE = {
+    10: (Fraction(11, 28), Fraction(1, 6), Fraction(-2, 1)),
+    11: (Fraction(13, 42), Fraction(1, 8), Fraction(-2, 1)),
+    12: (Fraction(2, 7), Fraction(1, 10), Fraction(-2, 1)),
+    13: (Fraction(11, 42), Fraction(1, 14), Fraction(-11, 7)),
+    14: (Fraction(19, 84), Fraction(1, 8), Fraction(-9, 2)),
+    15: (Fraction(4, 21), Fraction(1, 10), Fraction(-21, 5)),
+    16: (Fraction(4, 21), Fraction(1, 12), Fraction(-4, 1)),
+    17: (Fraction(13, 84), Fraction(1, 14), Fraction(-4, 1)),
+    18: (Fraction(11, 84), Fraction(1, 16), Fraction(-4, 1)),
+    19: (Fraction(11, 84), Fraction(1, 18), Fraction(-4, 1)),
+    20: (Fraction(5, 42), Fraction(1, 22), Fraction(-40, 11)),
+    21: (Fraction(2, 21), Fraction(1, 24), Fraction(-15, 4)),
+    22: (Fraction(2, 21), Fraction(1, 26), Fraction(-50, 13)),
+}
+PART_42_HAS = {k: PART_42_FREE[k] for k in range(10, 21)}
 PART_43 = {
-    9: (Fraction(10, 21), Fraction(1, 6), Fraction(2, 1), Fraction(-1, 1)),
-    10: (Fraction(571, 1360), Fraction(1, 6), Fraction(2, 1), Fraction(-2, 1)),
-    11: (Fraction(1899, 5440), Fraction(1, 8), Fraction(7, 4), Fraction(-2, 1)),
-    12: (Fraction(1089, 3400), Fraction(1, 10), Fraction(8, 5), Fraction(-2, 1)),
-    13: (Fraction(17, 56), Fraction(1, 14), Fraction(0, 1), Fraction(-11, 7)),
-    14: (Fraction(35, 128), Fraction(1, 16), Fraction(0, 1), Fraction(-7, 4)),
-    15: (Fraction(41, 160), Fraction(1, 20), Fraction(0, 1), Fraction(-8, 5)),
-    16: (Fraction(1, 4), Fraction(1, 24), Fraction(0, 1), Fraction(-3, 2)),
-    17: (Fraction(3, 14), Fraction(1, 14), Fraction(0, 1), Fraction(-4, 1)),
-    18: (Fraction(25, 128), Fraction(1, 16), Fraction(0, 1), Fraction(-4, 1)),
-    19: (Fraction(3, 16), Fraction(1, 18), Fraction(0, 1), Fraction(-4, 1)),
-    20: (Fraction(15, 88), Fraction(1, 22), Fraction(0, 1), Fraction(-40, 11)),
-    21: (Fraction(5, 32), Fraction(1, 24), Fraction(0, 1), Fraction(-15, 4)),
-    22: (Fraction(31, 208), Fraction(1, 26), Fraction(0, 1), Fraction(-50, 13)),
+    9: (Fraction(1, 2), Fraction(1, 4), Fraction(-5, 2)),
+    10: (Fraction(7, 16), Fraction(1, 6), Fraction(-2, 1)),
+    11: (Fraction(23, 64), Fraction(1, 8), Fraction(-2, 1)),
+    12: (Fraction(13, 40), Fraction(1, 10), Fraction(-2, 1)),
+    13: (Fraction(17, 56), Fraction(1, 14), Fraction(-11, 7)),
+    14: (Fraction(35, 128), Fraction(1, 16), Fraction(-7, 4)),
+    15: (Fraction(41, 160), Fraction(1, 20), Fraction(-8, 5)),
+    16: (Fraction(1, 4), Fraction(1, 24), Fraction(-3, 2)),
+    17: (Fraction(3, 14), Fraction(1, 14), Fraction(-4, 1)),
+    18: (Fraction(25, 128), Fraction(1, 16), Fraction(-4, 1)),
+    19: (Fraction(3, 16), Fraction(1, 18), Fraction(-4, 1)),
+    20: (Fraction(15, 88), Fraction(1, 22), Fraction(-40, 11)),
+    21: (Fraction(5, 32), Fraction(1, 24), Fraction(-15, 4)),
+    22: (Fraction(31, 208), Fraction(1, 26), Fraction(-50, 13)),
 }
 PART_53 = {
-    11: (Fraction(236, 465), Fraction(1, 6), Fraction(2, 1), Fraction(-1, 1)),
-    12: (Fraction(1391, 3100), Fraction(1, 8), Fraction(7, 4), Fraction(-1, 1)),
-    13: (Fraction(2027, 4875), Fraction(1, 10), Fraction(8, 5), Fraction(-1, 1)),
-    14: (Fraction(3637, 9100), Fraction(1, 14), Fraction(11, 7), Fraction(-4, 7)),
-    15: (Fraction(539, 1560), Fraction(1, 8), Fraction(7, 4), Fraction(-7, 2)),
-    16: (Fraction(62, 195), Fraction(1, 10), Fraction(8, 5), Fraction(-16, 5)),
-    17: (Fraction(23, 75), Fraction(1, 12), Fraction(0, 1), Fraction(-3, 1)),
-    18: (Fraction(48, 175), Fraction(1, 14), Fraction(0, 1), Fraction(-3, 1)),
-    19: (Fraction(51, 200), Fraction(1, 16), Fraction(0, 1), Fraction(-3, 1)),
-    20: (Fraction(11, 45), Fraction(1, 18), Fraction(0, 1), Fraction(-3, 1)),
+    11: (Fraction(8, 15), Fraction(1, 6), Fraction(-1, 1)),
+    12: (Fraction(23, 50), Fraction(1, 8), Fraction(-1, 1)),
+    13: (Fraction(53, 125), Fraction(1, 10), Fraction(-1, 1)),
+    14: (Fraction(71, 175), Fraction(1, 14), Fraction(-4, 7)),
+    15: (Fraction(7, 20), Fraction(1, 8), Fraction(-7, 2)),
+    16: (Fraction(8, 25), Fraction(1, 10), Fraction(-16, 5)),
+    17: (Fraction(23, 75), Fraction(1, 12), Fraction(-3, 1)),
+    18: (Fraction(48, 175), Fraction(1, 14), Fraction(-3, 1)),
+    19: (Fraction(51, 200), Fraction(1, 16), Fraction(-3, 1)),
+    20: (Fraction(11, 45), Fraction(1, 18), Fraction(-3, 1)),
 }
 
 INDEP_CERTS = {
     "3_2": {
         "q": 3, "d0": 2, "K0": 60, "eta0": Fraction(1079, 5000),
-        "lam_min": Fraction(37, 20), "t": Fraction(19, 5), "targ": Fraction(39, 800),
-        "s_frac": Fraction(75, 100),
+        "lam_min": Fraction(89, 50), "t": Fraction(3, 1), "targ": Fraction(11, 160),
+        "s_frac": Fraction(99, 100),
         "pieces": [
-            (Fraction(37, 20), Fraction(47, 20), Fraction(553, 954), Fraction(-235, 954), Fraction(566, 9583), Fraction(0, 1), Fraction(41, 9468), Fraction(1663, 8541)),
-            (Fraction(47, 20), Fraction(57, 20), Fraction(2, 3), Fraction(-1, 3), Fraction(1, 13), Fraction(0, 1), Fraction(1, 182), Fraction(11, 91)),
-            (Fraction(57, 20), Fraction(67, 20), Fraction(2, 3), Fraction(-37, 91), Fraction(155, 1638), Fraction(0, 1), Fraction(11, 1638), Fraction(0, 1)),
-            (Fraction(67, 20), Fraction(18, 5), Fraction(2, 3), Fraction(-37, 91), Fraction(155, 1638), Fraction(0, 1), Fraction(11, 1638), Fraction(0, 1)),
-            (Fraction(18, 5), Fraction(149, 40), Fraction(2, 3), Fraction(-37, 91), Fraction(155, 1638), Fraction(0, 1), Fraction(11, 1638), Fraction(0, 1)),
-            (Fraction(149, 40), Fraction(303, 80), Fraction(2, 3), Fraction(-37, 91), Fraction(155, 1638), Fraction(0, 1), Fraction(11, 1638), Fraction(0, 1)),
-            (Fraction(303, 80), Fraction(77, 20), Fraction(7893353023, 11993225595), Fraction(-2946, 7321), Fraction(131, 1395), Fraction(0, 1), Fraction(47, 7046), Fraction(0, 1)),
-            (Fraction(77, 20), Fraction(87, 20), Fraction(8, 39), Fraction(-7, 39), Fraction(1, 18), Fraction(0, 1), Fraction(1, 234), Fraction(0, 1)),
-            (Fraction(87, 20), Fraction(97, 20), Fraction(-19, 39), Fraction(20, 117), Fraction(0, 1), Fraction(1, 117), Fraction(0, 1), Fraction(0, 1)),
-            (Fraction(97, 20), Fraction(107, 20), Fraction(-19, 39), Fraction(20, 117), Fraction(0, 1), Fraction(1, 117), Fraction(0, 1), Fraction(0, 1)),
-            (Fraction(107, 20), Fraction(117, 20), Fraction(-19, 39), Fraction(20, 117), Fraction(0, 1), Fraction(1, 117), Fraction(0, 1), Fraction(0, 1)),
-            (Fraction(117, 20), Fraction(127, 20), Fraction(-19, 39), Fraction(20, 117), Fraction(0, 1), Fraction(1, 117), Fraction(0, 1), Fraction(0, 1)),
-            (Fraction(127, 20), Fraction(34, 5), Fraction(-19, 39), Fraction(20, 117), Fraction(0, 1), Fraction(1, 117), Fraction(0, 1), Fraction(0, 1)),
+            (Fraction(89, 50), Fraction(57, 25), Fraction(333, 500), Fraction(-1, 3), Fraction(47, 493), Fraction(0, 1), Fraction(5, 477), Fraction(29, 144), Fraction(6, 25)),
+            (Fraction(57, 25), Fraction(139, 50), Fraction(333, 500), Fraction(-11, 31), Fraction(40, 353), Fraction(0, 1), Fraction(7, 479), Fraction(101, 459), Fraction(77, 250)),
+            (Fraction(139, 50), Fraction(82, 25), Fraction(331, 500), Fraction(-167, 469), Fraction(9, 79), Fraction(0, 1), Fraction(1, 68), Fraction(95, 433), Fraction(31, 100)),
+            (Fraction(82, 25), Fraction(189, 50), Fraction(333, 500), Fraction(-171, 469), Fraction(45, 434), Fraction(0, 1), Fraction(5, 472), Fraction(41, 261), Fraction(51, 200)),
+            (Fraction(189, 50), Fraction(781, 200), Fraction(3333, 5000), Fraction(-140, 383), Fraction(50, 481), Fraction(0, 1), Fraction(5, 471), Fraction(19, 122), Fraction(32, 125)),
+            (Fraction(781, 200), Fraction(881, 200), Fraction(13681, 25000), Fraction(-2562, 8425), Fraction(4486, 49327), Fraction(0, 1), Fraction(437, 46326), Fraction(7205, 48141), Fraction(251, 1000)),
+            (Fraction(881, 200), Fraction(981, 200), Fraction(-433, 1000), Fraction(14, 95), Fraction(0, 1), Fraction(2, 437), Fraction(229, 898000), Fraction(3, 449), Fraction(229, 1000)),
+            (Fraction(981, 200), Fraction(1081, 200), Fraction(-61, 125), Fraction(20, 117), Fraction(0, 1), Fraction(1, 117), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1)),
+            (Fraction(1081, 200), Fraction(1181, 200), Fraction(-71, 200), Fraction(48, 409), Fraction(0, 1), Fraction(1, 252), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1)),
+            (Fraction(1181, 200), Fraction(6, 1), Fraction(-279, 1000), Fraction(41, 462), Fraction(0, 1), Fraction(1, 435), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1)),
         ],
     },
     "3_3": {
         "q": 3, "d0": 3, "K0": 80, "eta0": Fraction(1079, 5000),
-        "lam_min": Fraction(37, 20), "t": Fraction(27, 10), "targ": Fraction(113, 2500),
+        "lam_min": Fraction(9, 5), "t": Fraction(5, 2), "targ": Fraction(7, 120),
         "s_frac": Fraction(97, 100),
         "pieces": [
-            (Fraction(37, 20), Fraction(47, 20), Fraction(3892, 9507), Fraction(-241, 3169), Fraction(75, 4837), Fraction(0, 1), Fraction(1, 1261), Fraction(1180, 4247)),
-            (Fraction(47, 20), Fraction(57, 20), Fraction(489339083, 734020680), Fraction(-1, 3), Fraction(467, 6155), Fraction(0, 1), Fraction(53, 9938), Fraction(849, 8642)),
-            (Fraction(57, 20), Fraction(67, 20), Fraction(1890788289793, 2836182614280), Fraction(-2344, 6605), Fraction(487, 7069), Fraction(0, 1), Fraction(10, 2531), Fraction(0, 1)),
-            (Fraction(67, 20), Fraction(18, 5), Fraction(2, 3), Fraction(-233, 600), Fraction(421, 4800), Fraction(0, 1), Fraction(29, 4800), Fraction(0, 1)),
-            (Fraction(18, 5), Fraction(149, 40), Fraction(9718994795, 22978169432), Fraction(-1907, 7037), Fraction(589, 8595), Fraction(0, 1), Fraction(21, 4274), Fraction(0, 1)),
-            (Fraction(149, 40), Fraction(77, 20), Fraction(-221, 600), Fraction(109, 900), Fraction(0, 1), Fraction(0, 1), Fraction(1, 1800), Fraction(0, 1)),
-            (Fraction(77, 20), Fraction(87, 20), Fraction(-11, 24), Fraction(1, 6), Fraction(0, 1), Fraction(1, 120), Fraction(0, 1), Fraction(0, 1)),
-            (Fraction(87, 20), Fraction(97, 20), Fraction(-11, 24), Fraction(1, 6), Fraction(0, 1), Fraction(1, 120), Fraction(0, 1), Fraction(0, 1)),
-            (Fraction(97, 20), Fraction(107, 20), Fraction(-11, 24), Fraction(1, 6), Fraction(0, 1), Fraction(1, 120), Fraction(0, 1), Fraction(0, 1)),
-            (Fraction(107, 20), Fraction(57, 10), Fraction(-11, 24), Fraction(1, 6), Fraction(0, 1), Fraction(1, 120), Fraction(0, 1), Fraction(0, 1)),
+            (Fraction(9, 5), Fraction(23, 10), Fraction(581, 1000), Fraction(-80, 317), Fraction(19, 350), Fraction(0, 1), Fraction(1, 283), Fraction(57, 403), Fraction(23, 200)),
+            (Fraction(23, 10), Fraction(14, 5), Fraction(663, 1000), Fraction(-1, 3), Fraction(37, 411), Fraction(0, 1), Fraction(1, 118), Fraction(67, 408), Fraction(209, 1000)),
+            (Fraction(14, 5), Fraction(33, 10), Fraction(333, 500), Fraction(-134, 379), Fraction(1, 10), Fraction(0, 1), Fraction(3, 296), Fraction(75, 488), Fraction(249, 1000)),
+            (Fraction(33, 10), Fraction(19, 5), Fraction(1181, 2500), Fraction(-819, 3049), Fraction(283, 3924), Fraction(0, 1), Fraction(23, 3912), Fraction(289, 3990), Fraction(26, 125)),
+            (Fraction(19, 5), Fraction(43, 10), Fraction(13, 250), Fraction(-3, 40), Fraction(7, 186), Fraction(0, 1), Fraction(1, 280), Fraction(15, 377), Fraction(241, 1000)),
+            (Fraction(43, 10), Fraction(24, 5), Fraction(-219, 500), Fraction(59, 374), Fraction(0, 1), Fraction(3, 439), Fraction(9, 92750), Fraction(1, 371), Fraction(27, 125)),
+            (Fraction(24, 5), Fraction(53, 10), Fraction(-459, 1000), Fraction(1, 6), Fraction(0, 1), Fraction(1, 120), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1)),
+            (Fraction(53, 10), Fraction(11, 2), Fraction(-153, 500), Fraction(46, 433), Fraction(0, 1), Fraction(1, 284), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1)),
         ],
     },
     "4_2": {
-        "q": 4, "d0": 2, "K0": 100, "eta0": Fraction(2499, 10000),
-        "lam_min": Fraction(29, 10), "t": Fraction(13, 5), "targ": Fraction(13, 640),
+        "q": 4, "d0": 2, "K0": 60, "eta0": Fraction(2499, 10000),
+        "lam_min": Fraction(71, 25), "t": Fraction(11, 5), "targ": Fraction(89, 2560),
         "s_frac": Fraction(93, 100),
         "pieces": [
-            (Fraction(29, 10), Fraction(17, 5), Fraction(1405601823, 2150963360), Fraction(-1403, 9138), Fraction(37, 2240), Fraction(0, 1), Fraction(3, 6305), Fraction(5, 21)),
-            (Fraction(17, 5), Fraction(39, 10), Fraction(27858789233, 42306299280), Fraction(-799, 5040), Fraction(150, 8369), Fraction(0, 1), Fraction(5, 9027), Fraction(5, 21)),
-            (Fraction(39, 10), Fraction(22, 5), Fraction(99364095718, 140022804775), Fraction(-1663, 7933), Fraction(10, 349), Fraction(0, 1), Fraction(8, 7225), Fraction(434, 2167)),
-            (Fraction(22, 5), Fraction(49, 10), Fraction(12135819329, 153373767456), Fraction(-131, 3874), Fraction(75, 6016), Fraction(0, 1), Fraction(5, 8372), Fraction(129, 1417)),
-            (Fraction(49, 10), Fraction(27, 5), Fraction(-3161, 6468), Fraction(13, 98), Fraction(0, 1), Fraction(29, 6468), Fraction(0, 1), Fraction(0, 1)),
-            (Fraction(27, 5), Fraction(59, 10), Fraction(-3161, 6468), Fraction(13, 98), Fraction(0, 1), Fraction(29, 6468), Fraction(0, 1), Fraction(0, 1)),
-            (Fraction(59, 10), Fraction(32, 5), Fraction(-3161, 6468), Fraction(13, 98), Fraction(0, 1), Fraction(29, 6468), Fraction(0, 1), Fraction(0, 1)),
-            (Fraction(32, 5), Fraction(33, 5), Fraction(-3161, 6468), Fraction(13, 98), Fraction(0, 1), Fraction(29, 6468), Fraction(0, 1), Fraction(0, 1)),
+            (Fraction(71, 25), Fraction(167, 50), Fraction(91, 125), Fraction(-905, 3937), Fraction(25, 1054), Fraction(0, 1), Fraction(3, 4498), Fraction(1, 11), Fraction(53, 1000)),
+            (Fraction(167, 50), Fraction(96, 25), Fraction(3, 4), Fraction(-17, 62), Fraction(4, 91), Fraction(0, 1), Fraction(1, 476), Fraction(33, 232), Fraction(13, 125)),
+            (Fraction(96, 25), Fraction(217, 50), Fraction(373, 500), Fraction(-121, 438), Fraction(6, 133), Fraction(0, 1), Fraction(1, 449), Fraction(53, 366), Fraction(109, 1000)),
+            (Fraction(217, 50), Fraction(459, 100), Fraction(187, 250), Fraction(-103, 374), Fraction(13, 290), Fraction(0, 1), Fraction(1, 456), Fraction(35, 242), Fraction(107, 1000)),
+            (Fraction(459, 100), Fraction(509, 100), Fraction(33, 100), Fraction(-53, 354), Fraction(94, 2957), Fraction(0, 1), Fraction(8, 4639), Fraction(88, 1057), Fraction(123, 1000)),
+            (Fraction(509, 100), Fraction(559, 100), Fraction(-121, 250), Fraction(41, 312), Fraction(0, 1), Fraction(2, 471), Fraction(19, 600000), Fraction(1, 500), Fraction(19, 100)),
+            (Fraction(559, 100), Fraction(609, 100), Fraction(-489, 1000), Fraction(13, 98), Fraction(0, 1), Fraction(1, 223), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1)),
+            (Fraction(609, 100), Fraction(31, 5), Fraction(-191, 500), Fraction(33, 299), Fraction(0, 1), Fraction(1, 292), Fraction(0, 1), Fraction(11, 350), Fraction(0, 1)),
         ],
     },
     "4_3": {
         "q": 4, "d0": 3, "K0": 60, "eta0": Fraction(2499, 10000),
-        "lam_min": Fraction(72, 25), "t": Fraction(11, 5), "targ": Fraction(7, 256),
+        "lam_min": Fraction(71, 25), "t": Fraction(2, 1), "targ": Fraction(31, 800),
         "s_frac": Fraction(91, 100),
         "pieces": [
-            (Fraction(72, 25), Fraction(169, 50), Fraction(208, 425), Fraction(9, 850), Fraction(0, 1), Fraction(42, 7261), Fraction(0, 1), Fraction(791, 1700)),
-            (Fraction(169, 50), Fraction(97, 25), Fraction(10801, 19374), Fraction(-557, 9687), Fraction(9, 2072), Fraction(0, 1), Fraction(1, 10000), Fraction(3425, 8998)),
-            (Fraction(97, 25), Fraction(219, 50), Fraction(106582353, 178316944), Fraction(-165, 1688), Fraction(3, 260), Fraction(0, 1), Fraction(3, 8126), Fraction(702, 2069)),
-            (Fraction(219, 50), Fraction(463, 100), Fraction(-93054655283955, 1016759142231632), Fraction(1077, 17933), Fraction(0, 1), Fraction(44, 49631), Fraction(2, 71399), Fraction(12833, 91444)),
-            (Fraction(463, 100), Fraction(122, 25), Fraction(-385764837, 876532580), Fraction(131, 1078), Fraction(0, 1), Fraction(39, 9566), Fraction(0, 1), Fraction(0, 1)),
-            (Fraction(122, 25), Fraction(269, 50), Fraction(-5991073487, 13411030380), Fraction(665, 5379), Fraction(0, 1), Fraction(31, 7333), Fraction(0, 1), Fraction(0, 1)),
-            (Fraction(269, 50), Fraction(147, 25), Fraction(-32033, 58110), Fraction(643, 4080), Fraction(0, 1), Fraction(53, 7748), Fraction(0, 1), Fraction(0, 1)),
-            (Fraction(147, 25), Fraction(31, 5), Fraction(-32033, 58110), Fraction(643, 4080), Fraction(0, 1), Fraction(53, 7748), Fraction(0, 1), Fraction(0, 1)),
+            (Fraction(71, 25), Fraction(167, 50), Fraction(181, 250), Fraction(-619, 2753), Fraction(103, 4450), Fraction(0, 1), Fraction(1, 1542), Fraction(391, 4316), Fraction(37, 1000)),
+            (Fraction(167, 50), Fraction(96, 25), Fraction(749, 1000), Fraction(-107, 397), Fraction(17, 398), Fraction(0, 1), Fraction(1, 483), Fraction(50, 363), Fraction(27, 250)),
+            (Fraction(96, 25), Fraction(217, 50), Fraction(92, 125), Fraction(-80, 299), Fraction(19, 430), Fraction(0, 1), Fraction(1, 442), Fraction(37, 255), Fraction(23, 200)),
+            (Fraction(217, 50), Fraction(121, 25), Fraction(28927, 125000), Fraction(-2227, 22842), Fraction(957, 41399), Fraction(0, 1), Fraction(64, 49663), Fraction(126, 1387), Fraction(57, 500)),
+            (Fraction(121, 25), Fraction(267, 50), Fraction(-11, 25), Fraction(27, 223), Fraction(0, 1), Fraction(1, 359), Fraction(167, 1072000), Fraction(3, 268), Fraction(167, 1000)),
+            (Fraction(267, 50), Fraction(146, 25), Fraction(-533, 1000), Fraction(61, 403), Fraction(0, 1), Fraction(3, 472), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1)),
+            (Fraction(146, 25), Fraction(6, 1), Fraction(-533, 1000), Fraction(61, 403), Fraction(0, 1), Fraction(3, 472), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1)),
         ],
     },
     "5_3": {
         "q": 5, "d0": 3, "K0": 120, "eta0": Fraction(667, 2000),
-        "lam_min": Fraction(189, 50), "t": Fraction(3, 2), "targ": Fraction(43, 1000),
-        "s_frac": Fraction(85, 100),
+        "lam_min": Fraction(19, 5), "t": Fraction(3, 2), "targ": Fraction(3971, 100000),
+        "s_frac": Fraction(95, 100),
         "pieces": [
-            (Fraction(189, 50), Fraction(107, 25), Fraction(217, 390), Fraction(7, 234), Fraction(0, 1), Fraction(7, 936), Fraction(0, 1), Fraction(29, 52)),
-            (Fraction(107, 25), Fraction(239, 50), Fraction(229, 390), Fraction(1, 78), Fraction(0, 1), Fraction(3, 520), Fraction(0, 1), Fraction(419, 780)),
-            (Fraction(239, 50), Fraction(132, 25), Fraction(36074, 55445), Fraction(-2807, 55445), Fraction(78, 58127), Fraction(0, 1), Fraction(1, 100000), Fraction(41227, 96985)),
-            (Fraction(132, 25), Fraction(289, 50), Fraction(-1699290529, 24869423670), Fraction(237, 5246), Fraction(0, 1), Fraction(3, 4228), Fraction(0, 1), Fraction(173, 1196)),
-            (Fraction(289, 50), Fraction(157, 25), Fraction(-376810606079, 1963711151220), Fraction(597, 9401), Fraction(0, 1), Fraction(11, 8565), Fraction(0, 1), Fraction(997, 9849)),
-            (Fraction(157, 25), Fraction(13, 2), Fraction(-19688720624, 40795465085), Fraction(1047, 9601), Fraction(0, 1), Fraction(28, 8761), Fraction(0, 1), Fraction(0, 1)),
+            (Fraction(19, 5), Fraction(43, 10), Fraction(399, 500), Fraction(-597, 2840), Fraction(79, 4531), Fraction(0, 1), Fraction(1, 2552), Fraction(220, 2917), Fraction(47, 1000)),
+            (Fraction(43, 10), Fraction(24, 5), Fraction(799, 1000), Fraction(-749, 3258), Fraction(97, 3924), Fraction(0, 1), Fraction(2, 2655), Fraction(91, 901), Fraction(69, 1000)),
+            (Fraction(24, 5), Fraction(53, 10), Fraction(49, 100), Fraction(-553, 4143), Fraction(83, 4591), Fraction(0, 1), Fraction(3, 4534), Fraction(633, 4289), Fraction(69, 1000)),
+            (Fraction(53, 10), Fraction(29, 5), Fraction(514, 3125), Fraction(-143, 2809), Fraction(52, 4509), Fraction(0, 1), Fraction(1, 1867), Fraction(543, 4948), Fraction(83, 1000)),
+            (Fraction(29, 5), Fraction(63, 10), Fraction(-339, 1000), Fraction(141, 1933), Fraction(1, 847), Fraction(0, 1), Fraction(1, 3787), Fraction(177, 4928), Fraction(147, 1000)),
+            (Fraction(63, 10), Fraction(13, 2), Fraction(-107, 250), Fraction(43, 454), Fraction(0, 1), Fraction(1, 425), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1)),
         ],
     },
 }
 
-
 def check_theorem_2_and_3_independent() -> None:
     sp = indep_all_spectra()
-    free33 = sp["free33"]
-    has33 = sp["has33"]
-    free34 = sp["free34"]
-    has34 = sp["has34"]
+    free33, has33, free34, has34 = sp["free33"], sp["has33"], sp["free34"], sp["has34"]
 
-    # 1. Cross-check all 46 Partition Duals via iterative generator + p0_lb check
+    # 1. Cross-check all 54 Pure (nu = 0) Partition Duals via iterative generator
     for name, q, d0, mx, dual_dict in [
+        ("33", 3, 3, 9, PART_33),
         ("42f", 4, 2, 12, PART_42_FREE),
         ("42h", 4, 2, 16, PART_42_HAS),
         ("43", 4, 3, 16, PART_43),
         ("53", 5, 3, 25, PART_53),
     ]:
-        for k, (pub, mur, nur, rhs) in dual_dict.items():
+        for k, (pub, mur, rhs) in dual_dict.items():
             parts = list(gen_partitions_iter(k, q, mx))
-            mx_val = max(
-                Fraction(sum(1 for x in a if x == 1)) - mur * sum(x * (x - 1) for x in a) + nur * sum(1 for x in a if x == 0)
-                for a in parts
-            )
+            mx_val = max(Fraction(sum(1 for x in a if x == 1)) - mur * sum(x * (x - 1) for x in a) for a in parts)
             assert mx_val <= rhs, f"{name} k={k}: {mx_val} > {rhs}"
-            if q == 4 and d0 == 2:
-                p0_lb = max(Fraction(max(0, 4 - k), 4), Fraction(max(0, 7 - k), 20), Fraction(max(0, 10 - k), 84))
-                avg_q2 = Fraction(k * (k - 1) * 15, 63)
-                cand = Fraction(int((rhs + mur * avg_q2 - nur * q * p0_lb) / q * 84), 84)
-            elif q == 4 and d0 == 3:
-                p0_lb = max(Fraction(max(0, 4 - k), 4), Fraction(max(0, 7 - k), 20), Fraction(max(0, 10 - k), 84), Fraction(max(0, 13 - k), 340))
-                cand = (rhs + mur * Fraction(k * (k - 1), q) - nur * q * p0_lb) / q
+            if d0 == 2:
+                avg_q2 = Fraction(k * (k - 1) * (q * q - 1), q**3 - 1)
+                cand = Fraction(int((rhs + mur * avg_q2) / q * (q * (q * q + q + 1))), q * (q * q + q + 1))
             else:
-                p0_lb = max(Fraction(max(0, 5 - k), 5), Fraction(max(0, 9 - k), 30), Fraction(max(0, 13 - k), 155), Fraction(max(0, 17 - k), 780))
-                cand = (rhs + mur * Fraction(k * (k - 1), q) - nur * q * p0_lb) / q
+                cand = (rhs + mur * Fraction(k * (k - 1), q)) / q
             assert cand <= pub, f"{name} k={k}: {cand} > {pub}"
 
-    # 2. Independently verify ALL 17 2D fiber duals
-    specs17 = [
+    # 2. Independently verify ALL 23 2D fiber duals
+    specs23 = [
+        (3, 3, 10, 9, 1, 3, -1, Fraction(1, 4)),
+        (3, 3, 11, 9, 1, 4, -2, Fraction(23, 108)),
+        (3, 3, 12, 9, 1, 4, -6, Fraction(13, 72)),
+        (3, 3, 13, 9, 1, 6, -6, Fraction(17, 108)),
         (4, 2, 9, 3, 12, 24, 144, Fraction(32, 84)),
         (4, 2, 10, 4, 6, 24, 144, Fraction(29, 84)),
         (4, 2, 11, 4, 12, 24, 72, Fraction(23, 84)),
@@ -1578,13 +1568,14 @@ def check_theorem_2_and_3_independent() -> None:
         (4, 3, 14, 14, 4, 24, 72, Fraction(47, 192)),
         (4, 3, 15, 15, 4, 24, 56, Fraction(217, 960)),
         (4, 3, 16, 16, 3, 24, 60, Fraction(7, 32)),
-        (5, 3, 10, 10, 8, 24, 344, Fraction(233, 450)),
-        (5, 3, 11, 11, 12, 24, 288, Fraction(71, 150)),
+        (5, 3, 10, 25, 7, 24, 346, Fraction(116, 225)),
+        (5, 3, 11, 25, 1, 2, 24, Fraction(71, 150)),
+        (5, 3, 12, 25, 1, 2, 20, Fraction(158, 375)),
+        (5, 3, 13, 25, 1, 3, 30, Fraction(151, 375)),
     ]
     t2d = {}
-    for args in specs17:
+    for args in specs23:
         t2d[(args[0], args[1], args[2])] = indep_2d_fiber_check(*args)
-    # Negative soundness checks: fabricated tighter bounds MUST trigger AssertionError
     for bad_args in [(4, 2, 9, 3, 12, 24, 120, Fraction(32, 84)), (4, 3, 8, 8, 12, 24, 168, Fraction(39, 80))]:
         rejected = False
         try:
@@ -1593,7 +1584,14 @@ def check_theorem_2_and_3_independent() -> None:
             rejected = True
         assert rejected, f"Unsound B&B accepted falsified Mc={bad_args[6]}"
 
-    # 3. Independently verify continuous 45 Bernstein cubics, discrete k<=K0, tail, Subcase 2b for all 5 regimes
+    # 3. Independently verify continuous 39 Pure-Cubic psi_theta Bernsteins across all 5 regimes
+    ovf33 = {0: Fraction(2, 3), 1: Fraction(1, 3), 2: Fraction(13, 60), 3: Fraction(13, 60), 4: Fraction(4, 15), 5: Fraction(7, 24), 6: Fraction(3, 8), 7: Fraction(17, 40), 8: Fraction(7, 15), 9: Fraction(53, 120)}
+    ovh33 = {3: Fraction(-1, 120), 4: Fraction(17, 120), 5: Fraction(13, 60), 6: Fraction(7, 24), 7: Fraction(47, 120), 8: Fraction(53, 120), 9: Fraction(1, 2)}
+    ovf43 = {0: Fraction(3, 4), 1: Fraction(1, 2), 2: Fraction(127, 340), 3: Fraction(63, 340), 4: Fraction(79, 340), 5: Fraction(3, 4) - Fraction(176, 340), 6: Fraction(3, 4) - Fraction(192, 340), 7: Fraction(103, 340), 8: Fraction(115, 340), 9: Fraction(139, 340)}
+    ovh43 = {4: Fraction(-1, 340), 5: Fraction(47, 340), 6: Fraction(79, 340), 7: Fraction(95, 340), 8: Fraction(3, 4) - Fraction(144, 340), 9: Fraction(3, 4) - Fraction(112, 340)}
+    ovf53 = {0: Fraction(4, 5), 1: Fraction(3, 5), 2: Fraction(187, 390), 3: Fraction(83, 260), 4: Fraction(31, 195), 5: Fraction(29, 130), 6: Fraction(29, 130), 7: Fraction(29, 130), 8: Fraction(29, 130), 9: Fraction(56, 195)}
+    ovh53 = {5: Fraction(-1, 780), 6: Fraction(33, 260), 7: Fraction(29, 130), 8: Fraction(56, 195), 9: Fraction(83, 260)}
+
     for key, cert in INDEP_CERTS.items():
         q, d0, K0, eta0, lam_min, t_val, targ, s_frac = (
             cert["q"], cert["d0"], cert["K0"], cert["eta0"], cert["lam_min"], cert["t"], cert["targ"], cert["s_frac"]
@@ -1603,82 +1601,26 @@ def check_theorem_2_and_3_independent() -> None:
         m3_hi = Fraction((q**3 - 1) * (q**2 - 1), q**5) if d0 == 2 else Fraction(1)
         d_den = Fraction(q**d0 - 1, q**d0)
         exc = Fraction(q - 1, q * (q**(d0 + 1) - 1))
+        qq1 = Fraction(q * (q - 1))
+        K1 = K0 + 1
         df, dh = {}, {}
         if key == "3_2":
             df = {k: Fraction(2, 3) - Fraction(free33[k], 39) for k in range(10)}
-            dh = {k: (Fraction(2, 3) - Fraction(has33[k], 39) if k <= 12 else max(indep_drop_jp(3, k), Fraction(2, 3) - indep_p1_int_jbs(3, k, 2, None))) for k in range(3, K0 + 1)}
+            dh = {k: (Fraction(2, 3) - Fraction(has33[k], 39) if k <= 12 else max(indep_drop_jp(3, k), Fraction(2, 3) - indep_p1_jbs_sound(3, k, 2))) for k in range(3, K0 + 1)}
         elif key == "3_3":
-            ovf = {6: Fraction(3, 8), 7: Fraction(17, 40), 8: Fraction(7, 15), 9: Fraction(53, 120)}
-            ovh = {6: Fraction(7, 24), 7: Fraction(47, 120), 8: Fraction(53, 120), 9: Fraction(1, 2)}
-            df = {k: ovf[k] if k in ovf else (indep_drop_1d_c56(3, k, 3, 2, 2) if k <= 5 else max(indep_drop_jp(3, k), Fraction(2, 3) - indep_p1_int_jbs(3, k, 3, None))) for k in range(K0 + 1)}
-            dh = {k: ovh[k] if k in ovh else (indep_drop_1d_c56(3, k, 3, 3, 3) if k <= 5 else max(indep_drop_jp(3, k), Fraction(2, 3) - indep_p1_int_jbs(3, k, 3, None))) for k in range(4, K0 + 1)}
+            df = {k: ovf33[k] if k in ovf33 else max(indep_drop_jp(3, k), Fraction(2, 3) - min(indep_p1_jbs_sound(3, k, 3), t2d.get((3, 3, k), Fraction(1)), PART_33.get(k, (Fraction(1),))[0])) for k in range(K0 + 1)}
+            dh = {k: ovh33[k] if k in ovh33 else max(indep_drop_jp(3, k), Fraction(2, 3) - min(indep_p1_jbs_sound(3, k, 3), t2d.get((3, 3, k), Fraction(1)), PART_33.get(k, (Fraction(1),))[0])) for k in range(3, K0 + 1)}
         elif key == "4_2":
-            for k in range(K0 + 1):
-                if k in free34:
-                    df[k] = Fraction(3, 4) - Fraction(free34[k], 84)
-                elif k <= 8:
-                    df[k] = indep_drop_1d_c56(4, k, 2, 2, min(3, max(2, k - 1)) if k <= 3 else 3)
-                else:
-                    ub = min(Fraction(3, 4) - indep_drop_jp(4, k), indep_p1_int_jbs(4, k, 2, None))
-                    if k <= 22:
-                        ub = min(ub, PART_42_FREE[k][0])
-                    if (4, 2, k) in t2d:
-                        ub = min(ub, t2d[(4, 2, k)])
-                    df[k] = Fraction(3, 4) - ub
-            for k in range(5, K0 + 1):
-                if k in has34:
-                    dh[k] = Fraction(3, 4) - Fraction(has34[k], 84)
-                elif k <= 8:
-                    dh[k] = indep_drop_1d_c56(4, k, 2, 4, 4)
-                elif k <= 20:
-                    ub = min(Fraction(3, 4) - indep_drop_jp(4, k), indep_p1_int_jbs(4, k, 2, None), PART_42_HAS[k][0])
-                    if k >= 10 and (4, 2, k) in t2d:
-                        ub = min(ub, t2d[(4, 2, k)])
-                    dh[k] = Fraction(3, 4) - ub
-                else:
-                    dh[k] = max(indep_drop_jp(4, k), Fraction(3, 4) - indep_p1_int_jbs(4, k, 2, None))
+            ovf42 = {0: Fraction(3, 4), 1: Fraction(2, 4), 2: Fraction(3, 4) - Fraction(32, 84), 3: Fraction(3, 4) - Fraction(48, 84)}
+            df = {k: Fraction(3, 4) - Fraction(free34[k], 84) if k in free34 else (ovf42[k] if k in ovf42 else max(indep_drop_jp(4, k), Fraction(3, 4) - min(indep_p1_jbs_sound(4, k, 2), PART_42_FREE.get(k, (Fraction(1),))[0]))) for k in range(K0 + 1)}
+            dh = {k: Fraction(3, 4) - Fraction(has34[k], 84) if k in has34 else (Fraction(3, 4) - Fraction(64, 84) if k == 4 else max(indep_drop_jp(4, k), Fraction(3, 4) - min(indep_p1_jbs_sound(4, k, 2), PART_42_HAS.get(k, (Fraction(1),))[0]))) for k in range(4, K0 + 1)}
         elif key == "4_3":
-            for k in range(K0 + 1):
-                if k == 8:
-                    dc = Fraction(115, 340)
-                elif k == 9:
-                    dc = Fraction(139, 340)
-                else:
-                    dc = indep_drop_1d_c56(4, k, 3, 2, min(3, max(2, k - 1)) if k <= 3 else 3) if k <= 8 else max(indep_drop_jp(4, k), Fraction(3, 4) - indep_p1_int_jbs(4, k, 3, None))
-                    if 9 <= k <= 22:
-                        dc = max(dc, Fraction(3, 4) - PART_43[k][0])
-                if (4, 3, k) in t2d:
-                    dc = max(dc, Fraction(3, 4) - t2d[(4, 3, k)])
-                df[k] = dc
-            for k in range(5, K0 + 1):
-                if k == 8:
-                    dc = Fraction(3, 4) - Fraction(144, 340)
-                elif k == 9:
-                    dc = Fraction(3, 4) - Fraction(112, 340)
-                elif k <= 8:
-                    dc = indep_drop_1d_c56(4, k, 3, 4, 4)
-                elif k <= 20:
-                    dc = max(indep_drop_jp(4, k), Fraction(3, 4) - PART_43[k][0])
-                else:
-                    dc = max(indep_drop_jp(4, k), Fraction(3, 4) - indep_p1_int_jbs(4, k, 3, None))
-                if (4, 3, k) in t2d:
-                    dc = max(dc, Fraction(3, 4) - t2d[(4, 3, k)])
-                dh[k] = dc
+            df = {k: ovf43[k] if k in ovf43 else max(indep_drop_jp(4, k), Fraction(3, 4) - min(indep_p1_jbs_sound(4, k, 3), t2d.get((4, 3, k), Fraction(1)), PART_43.get(k, (Fraction(1),))[0])) for k in range(K0 + 1)}
+            dh = {k: ovh43[k] if k in ovh43 else max(indep_drop_jp(4, k), Fraction(3, 4) - min(indep_p1_jbs_sound(4, k, 3), t2d.get((4, 3, k), Fraction(1)), PART_43.get(k, (Fraction(1),))[0])) for k in range(4, K0 + 1)}
         else:
-            for k in range(K0 + 1):
-                dc = Fraction(56, 195) if k == 9 else (indep_drop_1d_c56(5, k, 3, 2, min(4, max(2, k - 1)) if k <= 4 else 4) if k <= 10 else max(indep_drop_jp(5, k), Fraction(4, 5) - indep_p1_int_jbs(5, k, 3, None)))
-                if 11 <= k <= 20:
-                    dc = max(dc, Fraction(4, 5) - PART_53[k][0])
-                if (5, 3, k) in t2d:
-                    dc = max(dc, Fraction(4, 5) - t2d[(5, 3, k)])
-                df[k] = dc
-            for k in range(6, K0 + 1):
-                dc = indep_drop_1d_c56(5, k, 3, 5, 5) if k <= 10 else max(indep_drop_jp(5, k), Fraction(4, 5) - indep_p1_int_jbs(5, k, 3, None))
-                if (5, 3, k) in t2d:
-                    dc = max(dc, Fraction(4, 5) - t2d[(5, 3, k)])
-                dh[k] = dc
+            df = {k: ovf53[k] if k in ovf53 else max(indep_drop_jp(5, k), Fraction(4, 5) - min(indep_p1_jbs_sound(5, k, 3), t2d.get((5, 3, k), Fraction(1)), PART_53.get(k, (Fraction(1),))[0])) for k in range(K0 + 1)}
+            dh = {k: ovh53[k] if k in ovh53 else max(indep_drop_jp(5, k), Fraction(4, 5) - min(indep_p1_jbs_sound(5, k, 3), t2d.get((5, 3, k), Fraction(1)), PART_53.get(k, (Fraction(1),))[0])) for k in range(5, K0 + 1)}
 
-        # Subcase 2b & low-lambda checks
         aq_full = min(min(df[q + u], dh[q + u]) / u for u in range(1, q + 1))
         aq_s = aq_full * s_frac
         ucut = int(indep_drop_jp(q, 2 * q) // aq_s)
@@ -1688,36 +1630,42 @@ def check_theorem_2_and_3_independent() -> None:
         assert aq_s * t_val - (aq_s * aq_s * quad) / (4 * bcut) - exc > targ
         assert lam_min / q <= Fraction(q - 1, q) - targ
 
-        # Tiling check & Bernstein cubic checks
         pcs = cert["pieces"]
         assert pcs[0][0] == lam_min and pcs[-1][1] == q + t_val
         for i in range(len(pcs) - 1):
             assert pcs[i][1] == pcs[i + 1][0]
-        def p_fn(lval: Fraction) -> Fraction:
-            return (1 - eta0) * m2_hi * lval * lval / (q * (q - 1) + d_den * lval)
-
-        for L, R, c0, c1, c2p, c2n, c3n, gam in pcs:
+        for L, R, c0, c1, c2p, c2n, c3n, gam, th in pcs:
+            assert L < R and c2p >= 0 and c2n >= 0 and c3n >= 0 and gam >= 0 and th >= 0
             c2 = c2p - c2n
-            mmin = Fraction(q * (q - 1)) + d_den * L
+            if th > 0:
+                assert 1 - th * d_den * R >= 0 and 1 - th * (K1 - q) <= 0
             poly_at = lambda kk: c0 + c1 * kk + c2 * kk * max(0, kk - 1) - c3n * kk * max(0, kk - 1) * max(0, kk - 2)
-            assert poly_at(q) - gam <= -exc
             for k, fk in df.items():
                 if not (key == "3_2" and k >= 10):
                     assert poly_at(k) <= fk, f"Indep discrete free fail {key} k={k}"
             for k, dk in dh.items():
-                wu = (1 - Fraction(k - q) / mmin) ** 2 if k - q < mmin else Fraction(0)
-                assert poly_at(k) - gam * wu <= dk, f"Indep discrete has fail {key} k={k}"
-            K1 = K0 + 1
-            assert 2 * c2 - 3 * c3n * (2 * K0 + 1) <= 0
-            assert c1 + 2 * c2 * K1 - 3 * c3n * K1 * (K1 - 1) <= 0
-            assert poly_at(K1) <= indep_drop_jp(q, K1)
+                assert poly_at(k) - gam * indep_psi_theta(q, k, th) <= dk, f"Indep discrete has fail {key} k={k}"
+            if key != "3_2":
+                assert 2 * c2 - 3 * c3n * (2 * K0 + 1) <= 0 and c1 + 2 * c2 * K1 - 3 * c3n * K1 * (K1 - 1) <= 0
+                assert poly_at(K1) <= indep_drop_jp(q, K1)
+            if th > 0:
+                ct2 = c2 - gam * (1 + th * (q - 2)) / qq1
+                ct3n = c3n - gam * th / qq1
+                assert ct3n >= 0 and 2 * ct2 - 3 * ct3n * (2 * K0 + 1) <= 0 and c1 + 2 * ct2 * K1 - 3 * ct3n * K1 * (K1 - 1) <= 0
+                assert c0 + c1 * K1 + ct2 * K1 * (K1 - 1) - ct3n * K1 * (K1 - 1) * (K1 - 2) <= indep_drop_jp(q, K1)
+            elif key == "3_2":
+                assert 2 * c2 - 3 * c3n * (2 * K0 + 1) <= 0 and c1 + 2 * c2 * K1 - 3 * c3n * K1 * (K1 - 1) <= 0
+                assert poly_at(K1) - gam <= indep_drop_jp(q, K1)
 
-            pA, pB = p_fn(L), p_fn(R)
-            sl = (pB - pA) / (R - L)
-            a0 = c0 - gam * (pA - sl * L) - targ
-            a1 = c1 - gam * sl
-            a2 = c2p * m2_lo - c2n * m2_hi - c3n * (Fraction(q - 2) - eta0) * m2_hi
-            a3 = -c3n * m3_hi
+            if th > 0:
+                fac = gam * (1 - eta0) * m2_hi / qq1
+                a0, a1 = c0 - targ, c1
+                a2 = c2p * m2_lo - c2n * m2_hi - c3n * (Fraction(q - 2) - eta0) * m2_hi - fac
+                a3 = -c3n * m3_hi + fac * th * d_den
+            else:
+                a0, a1 = c0 - gam - targ, c1
+                a2 = c2p * m2_lo - c2n * m2_hi - c3n * (Fraction(q - 2) - eta0) * m2_hi
+                a3 = -c3n * m3_hi
             h = R - L
             ta0 = a0 + a1 * L + a2 * L * L + a3 * L * L * L
             ta1 = h * (a1 + 2 * a2 * L + 3 * a3 * L * L)
@@ -1730,10 +1678,10 @@ def check_theorem_2_and_3_independent() -> None:
 
     # 4. Universal check for all prime powers q in 3..200 and d in 2..12 + F_5 all-d exactness
     def is_prime_power(n: int) -> bool:
-        for p in range(2, n + 1):
-            if n % p == 0:
-                while n % p == 0:
-                    n //= p
+        for pp in range(2, n + 1):
+            if n % pp == 0:
+                while n % pp == 0:
+                    n //= pp
                 return n == 1
         return False
 
@@ -1741,7 +1689,7 @@ def check_theorem_2_and_3_independent() -> None:
     for j in range(1, 21):
         c5_tail_lb *= Fraction(5**j - 1, 5**j)
     c5_tail_lb *= Fraction(1) - Fraction(1, 4 * 5**20)
-    assert Fraction(4, 5) - Fraction(43, 1000) == Fraction(757, 1000) < Fraction(7603, 10000) < c5_tail_lb
+    assert Fraction(4, 5) - Fraction(3971, 100000) == Fraction(76029, 100000) < Fraction(7603, 10000) < c5_tail_lb
 
     for q in range(3, 201):
         if not is_prime_power(q):
@@ -1753,29 +1701,26 @@ def check_theorem_2_and_3_independent() -> None:
                     cq_exact *= Fraction(q**j - 1, q**j)
                 drop_q2 = Fraction(q * q) * (Fraction(q - 1, q) - cq_exact)
             elif q == 4 and d == 2:
-                drop_q2 = Fraction(13, 40)
+                drop_q2 = Fraction(89, 160)
             elif q == 4 and d >= 3:
-                drop_q2 = Fraction(7, 16)
+                drop_q2 = Fraction(31, 50)
             elif q == 3 and d == 2:
-                drop_q2 = Fraction(351, 800)
+                drop_q2 = Fraction(99, 160)
             else:
-                drop_q2 = Fraction(1017, 2500)
-            assert drop_q2 >= Fraction(13, 40)
-            if d >= 3:
-                assert drop_q2 >= Fraction(13, 32)
+                drop_q2 = Fraction(21, 40)
+            assert drop_q2 >= Fraction(21, 40)
+            if q >= 4:
+                assert drop_q2 >= Fraction(89, 160)
             if q >= 4 and d >= 3:
-                assert drop_q2 >= Fraction(7, 16)
+                assert drop_q2 >= Fraction(31, 50)
 
-    # 5. Negative soundness tests on Bernstein certificates (must fail if targ is inflated above true certificate margin!)
+    # 5. Negative soundness test: inflated targ must turn cubic negative!
     c53 = INDEP_CERTS["5_3"]
-    L0, R0, c0, c1, c2p, c2n, c3n, gam = c53["pieces"][0]
-    pA0 = (1 - c53["eta0"]) * L0 * L0 / (20 + Fraction(124, 125) * L0)
-    pB0 = (1 - c53["eta0"]) * R0 * R0 / (20 + Fraction(124, 125) * R0)
-    sl0 = (pB0 - pA0) / (R0 - L0)
-    bad_a0 = c0 - gam * (pA0 - sl0 * L0) - Fraction(6, 10)  # Impossible targ=0.60
-    assert bad_a0 + (c1 - gam * sl0) * L0 - c2n * L0 * L0 < 0
+    L0, R0, c0, c1, c2p, c2n, c3n, gam, th0 = c53["pieces"][0]
+    fac0 = gam * (1 - c53["eta0"]) / 20 if th0 > 0 else Fraction(0)
+    assert (c0 - Fraction(6, 10)) + c1 * L0 + (c2p - c2n - c3n * (3 - c53["eta0"]) - fac0) * L0 * L0 + (-c3n + fac0 * th0 * Fraction(124, 125)) * L0**3 < 0
 
-    print("[PASS-INDEP] Theorem 2 (all exhaustive spectra, 46 partitions, 17 2D duals, high-dims) & Theorem 3 (all-d F_5 exactness + q=3..200) verified standalone.")
+    print("[PASS-INDEP] Theorem 2 (all spectra, 54 nu=0 partitions, 23 2D duals, high-dims) & Theorem 3 (all-d F_5 exactness + q=3..200) verified standalone.")
 
 
 def main() -> None:

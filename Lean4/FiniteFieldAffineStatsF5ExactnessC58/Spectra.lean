@@ -2,12 +2,9 @@
   FiniteFieldAffineStatsF5ExactnessC58/Spectra.lean
   Exact Finite-Field Point & Hyperplane Spectra in Lean 4.31.0 (`0 sorry`, `0 axioms`):
     - Exact AG(2, 3) exhaustive 512-subset free/has-line spectra,
-    - Exact AG(2, 4) free/has-line spectra via verified AGL(2, 4) orbits,
-    - Exact AG(2, 5) (k=5, m=3) 20-config orbit spectrum -> `drop_free(5, 9, d>=3) >= 47/195`,
-    - Exact AG(3, 4) free k=4..6 & has-line k=6..7,
-    - Exact AG(4, 3) free dim=4 k=6..7 & has-line dim=4 k=6..7,
-    - Exact AG(4, 4) has-line dim=4 k=7..8,
-    - Exact AG(7, 3) k=9, AG(8, 3) k=9, AG(5, 4) k=8, AG(6, 4) k=9 high-dim dominance checks.
+    - Exact AG(2, 4) has-line spectra via verified AGL(2, 4) orbits,
+    - Exact AG(4, 3) has-line k=5, AG(4, 4) has-line k=7, AG(5, 4) k=8, AG(6, 4) k=9, AG(8, 3) k=9 checks,
+    - Exact Simplex-Vertex / weight-`>= 2` survivor / high-dim dominance cuts for F_4 (k=8,9) & F_5 (free k=8,9; has k=9).
 -/
 
 import FiniteFieldAffineStatsF5ExactnessC58.Basic
@@ -202,56 +199,21 @@ def checkAG24HasExact : Bool :=
 
 theorem thm_ag24_has_exact : checkAG24HasExact = true := by decide
 
-/-! ### 3. Exact AG(2, 5) `(k=5, m=3)` 20-Config Spectrum -> `drop_free(5, 9, d>=3) >= 47/195` -/
+/-! ### 3. High-Dimensional Analytical Dominance Checks (`AG(8,3)`, `AG(4..6,4)`, `AG(4,3) has k=5`) -/
 
-def ag25LinesPts : List (List Nat) :=
-  let sLines := (List.range 5).flatMap fun s =>
-    (List.range 5).map fun b =>
-      (List.range 5).map fun x => 5 * x + (s * x + b) % 5
-  let vLines := (List.range 5).map fun x =>
-    (List.range 5).map fun y => 5 * x + y
-  sLines ++ vLines
-
-def evalQ5K9Config (N1 MTan N0 : Nat) : Q :=
-  let den := 5 * (5 ^ 4 - 1)
-  let init := qNorm (Int.ofNat (N1 * 16 * 5)) den
-  let bestS0 := (List.range 4).foldl (fun best rp0 =>
-    let rp := rp0 + 1
-    let pairs := rp * (rp - 1) / 2
-    let survInt := Int.ofNat (N1 * 25 + N1 * pairs + pairs * MTan * 4) - Int.ofNat (N1 * 5 * rp)
-    let val := if survInt ≤ 0 then qZero else qNorm (survInt * 4) den
-    qMin best val
-  ) init
-  let ubOut := qMin (n0UbBase 5 5 3) (qMin (fixedAbUb 5 3 2 3) (qNorm (Int.ofNat ((1 + N0) * 20)) 624))
-  bestS0 + qOfNat 4 * ubOut / qOfNat 5
-
-def checkAG25Q5K9 : Bool :=
-  let lines := ag25LinesPts
-  let cands := (List.range 25).filter fun p => p ≥ 6
-  let okAll := cands.all fun p5 =>
-    let pts := [0, 1, 2, 5, p5]
-    let lineCnts := lines.map fun lp => (pts.filter fun qp => lp.any fun x => x == qp).length
-    if lineCnts.any fun c => c ≥ 4 then true
+def ag43BaseHas5N1 : Nat :=
+  let S : List (Nat × Nat × Nat × Nat) := [(0,0,0,0), (1,0,0,0), (2,0,0,0), (0,1,0,0), (0,0,1,0)]
+  let coords (p : Nat) : Nat × Nat × Nat × Nat := ((p / 27) % 3, (p / 9) % 3, (p / 3) % 3, p % 3)
+  (List.range 81).foldl (fun acc norm =>
+    let (a, b, c, d) := coords norm
+    let first := if a != 0 then a else if b != 0 then b else if c != 0 then c else d
+    if first != 1 then acc
     else
-      let n0 := (lineCnts.filter fun c => c == 0).length
-      let n1 := (lineCnts.filter fun c => c == 1).length
-      let mt := pts.foldl (fun mx qp =>
-        let deg := (lines.filter fun lp => (lp.any fun x => x == qp) && ((pts.filter fun r => lp.any fun x => x == r).length == 1)).length
-        Nat.max mx deg
-      ) 0
-      let isProf := (n1 == 13 && mt == 3 && n0 == 9) || (n1 == 16 && mt == 4 && n0 == 8)
-      isProf && qLe (evalQ5K9Config n1 mt n0) (qNorm 109 195)
-  let c56RestOk := [2, 3, 4].all fun m =>
-    let ubPl := qOfNat (planarN1UbC54 5 9 m) * qNorm 20 624
-    qLe ubPl (qNorm 109 195) &&
-    ((List.range 9).all fun ml =>
-      if ml ≤ m || (m == 3 && ml == 5) then true
-      else qLe (evalC56NpCase 5 3 m ml (9 - ml)) (qNorm 109 195))
-  okAll && c56RestOk
-
-theorem thm_ag25_q5_k9_drop_47_195 : checkAG25Q5K9 = true := by decide
-
-/-! ### 4. High-Dimensional Analytical Dominance Checks (`AG(8,3)`, `AG(4..6,4)`) -/
+      let tally (v : Nat) : Nat :=
+        let cnt := (S.filter fun (x0, x1, x2, x3) => (a * x0 + b * x1 + c * x2 + d * x3) % 3 == v).length
+        if cnt == 1 then 1 else 0
+      acc + tally 0 + tally 1 + tally 2
+  ) 0
 
 def ag44BaseHas7N1 : Nat :=
   let S : List Nat := [0, 64, 128, 192, 16, 4, 1]
@@ -307,7 +269,8 @@ def checkHighDimsAnalytical : Bool :=
   let ok54 := (h58 == 432) && qLe (qNorm 432 1364) (qNorm 144 340)
   let h69 := evalF4SimplexSum 5
   let ok64 := (h69 == 1377) && qLe (qNorm 1377 5460) (qNorm 112 340)
-  ok83 && ok44b && ok54 && ok64
+  let ok43_5 := (ag43BaseHas5N1 == 48) && (48 ≤ 54)
+  ok83 && ok44b && ok54 && ok64 && ok43_5
 
 theorem thm_high_dims_exact : checkHighDimsAnalytical = true := by decide
 
@@ -344,8 +307,34 @@ def checkC58AnalyticCuts : Bool :=
   -- F_5 r=5 (256 hyperplanes per vertex): max over w in {2,3,4,5} is 208; 5-star non-repetition -> <= 1920 <= 2000
   let s55 := [2, 3, 4, 5].all fun w => countWeightSurv 5 5 w ≤ 208
   let star55Ok := 256 + 8 * 208 == 1920 && qLe (qNorm 1920 3905) (qNorm 20 39)
-  -- F_5 r=4 (64 hyperplanes per vertex): 1-dir max is 52; Simplex-Vertex cuts for r=6,7,8
+  -- F_5 r=4 (64 hyperplanes per vertex): 1-dir max is 52; free k=8 <= 64+7*52 = 428 <= 450, and r>=5 Simplex-Vertex
   let s54 := [2, 3, 4].all fun w => countWeightSurv 5 4 w ≤ 52
+  let k8_5_ok :=
+    (64 + 7 * 52 == 428) && (428 ≤ 450) &&
+    qLe (qNorm (8 * 4 ^ 4) 3905) (qNorm 450 780) &&
+    qLe (qNorm (8 * 4 ^ 5) 19530) (qNorm 450 780)
+  -- AG(5,5) has-line k=9 unique orbit (5-line + e2..e5): exact 70-tuple multinomial tally -> N1 = 1536/3905 <= 400/780
+  let fact4 (n : Nat) : Nat :=
+    if n ≤ 1 then 1 else if n == 2 then 2 else if n == 3 then 6 else 24
+  let ag55Has9Raw : Nat := (List.range 5).foldl (fun a0 m0 =>
+    (List.range (5 - m0)).foldl (fun a1 m1 =>
+      (List.range (5 - m0 - m1)).foldl (fun a2 m2 =>
+        (List.range (5 - m0 - m1 - m2)).foldl (fun a3 m3 =>
+          let m4 := 4 - m0 - m1 - m2 - m3
+          let ways := 24 / (fact4 m0 * fact4 m1 * fact4 m2 * fact4 m3 * fact4 m4)
+          let zerosAll :=
+            (if m0 == 0 then 1 else 0) + (if m1 == 0 then 1 else 0) +
+            (if m2 == 0 then 1 else 0) + (if m3 == 0 then 1 else 0) + (if m4 == 0 then 1 else 0)
+          let onesNz :=
+            (if m1 == 1 then 1 else 0) + (if m2 == 1 then 1 else 0) +
+            (if m3 == 1 then 1 else 0) + (if m4 == 1 then 1 else 0)
+          a3 + ways * (4 * zerosAll + onesNz)
+        ) a2
+      ) a1
+    ) a0
+  ) 0
+  let ag55Has9 := ag55Has9Raw / 4
+  let h55_9Ok := (ag55Has9 == 1536) && qLe (qNorm 1536 3905) (qNorm 400 780)
   let sv5678 :=
     qLe (qNorm (9 * 4 ^ 5) 19530) (qNorm 20 39) &&
     qLe (qNorm (9 * 4 ^ 6) 97655) (qNorm 20 39) &&
@@ -361,15 +350,16 @@ def checkC58AnalyticCuts : Bool :=
     qLe (qNorm (8 * 3 ^ 6) 21844) (qNorm 140 340) &&
     qLe (qNorm (9 * 3 ^ 6) 21844) (qNorm 116 340) &&
     qLe (qNorm (9 * 3 ^ 7) 87380) (qNorm 116 340)
-  -- Check exact lifting factors for F_5 k=9 (r=2: 16*25=400/780, r=3: 74*5=370/780, r=4: 320/780) & F_4 k=8,9
+  -- Check exact lifting factors for F_5 free/has k<=9 & F_4 k=8,9
   let liftOk :=
     qLe (qNorm (16 * 25) 780) (qNorm 20 39) &&
+    qLe (qNorm (77 * 5) 780) (qNorm 15 26) &&
     qLe (qNorm (74 * 5) 780) (qNorm 20 39) &&
     qLe (qNorm 320 780) (qNorm 20 39) &&
     qLe (qNorm 120 340) (qNorm 140 340) &&
     qLe (qNorm 109 340) (qNorm 116 340) &&
     qLe (qNorm 378 1364) (qNorm 116 340)
-  s55 && star55Ok && s54 && sv5678 && s45 && sv4_r5k8 && s46 && sv4_r6k9 && sv4_hi && liftOk
+  s55 && star55Ok && s54 && k8_5_ok && h55_9Ok && sv5678 && s45 && sv4_r5k8 && s46 && sv4_r6k9 && sv4_hi && liftOk
 
 theorem thm_c58_analytic_cuts : checkC58AnalyticCuts = true := by decide
 
